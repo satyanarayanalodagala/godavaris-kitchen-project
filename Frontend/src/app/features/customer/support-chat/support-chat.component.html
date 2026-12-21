@@ -1,0 +1,139 @@
+<div class="support-shell">
+  <header class="support-header">
+    <div class="header-start">
+      <a class="return-link" routerLink="/customer/dashboard" aria-label="Return to customer dashboard">
+        <span aria-hidden="true">←</span> Dashboard
+      </a>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">GK</span>
+        <div><strong>Godavari’s Kitchen</strong><span>Customer support</span></div>
+      </div>
+    </div>
+    <button type="button" class="quiet-button" (click)="reset()" [disabled]="busy()">New conversation</button>
+  </header>
+
+  <main class="support-main">
+    <aside class="support-sidebar">
+      <h1>How can we help?</h1>
+      <p>Get answers about your food, orders, reservations and payments.</p>
+      <div class="availability"><span class="availability-dot"></span> Automated support · 24/7 when online</div>
+      <div class="sidebar-separator"></div>
+      <h2>Talk to our team</h2>
+      <p>For unresolved issues, use our restaurant contact details or submit a support request.</p>
+      <button type="button" class="side-action" [disabled]="busy()" (click)="choose({key:'CONTACT',label:'Restaurant contact and opening hours'})">View contact details <span aria-hidden="true">→</span></button>
+      <a class="side-link" routerLink="/customer/dashboard">Return to dashboard for Support Requests <span aria-hidden="true">→</span></a>
+      <div class="sidebar-separator"></div>
+      <p class="privacy">Your answers use your signed-in account. Never enter passwords, OTPs, card details or other sensitive information.</p>
+    </aside>
+
+    <section class="chat-panel" aria-labelledby="chat-title">
+      <div class="chat-heading">
+        <span class="assistant-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 14v-3a8 8 0 0 1 16 0v3M20 15v3c0 2-2 3-5 3"/><rect x="3" y="11" width="4" height="6" rx="2"/><rect x="17" y="11" width="4" height="6" rx="2"/></svg>
+        </span>
+        <div><h2 id="chat-title">GK Support Assistant</h2><p>Restaurant information and account updates</p></div>
+        <button type="button" class="quiet-button topics-button" [disabled]="busy()" (click)="showQuestions()">Questions</button>
+      </div>
+
+      <div class="conversation" #conversation role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions">
+        @for (message of messages(); track message.id) {
+          <div class="message-row" [class.customer-message]="message.from === 'customer'">
+            @if (message.from === 'assistant') {
+              <span class="message-avatar" aria-hidden="true">GK</span>
+            }
+            <div class="message-content">
+              <div class="message-bubble">{{ message.text }}</div>
+              <div class="message-time">{{ message.from === 'assistant' ? 'GK Assistant' : 'You' }} · {{ message.time | date:'hh:mm a':'+0530' }} IST</div>
+            </div>
+          </div>
+        }
+
+        @if (questions().length > 0) {
+          <div class="question-area">
+            <h3>Choose a question</h3>
+            <div class="question-grid">
+              @for (question of questions(); track question.key) {
+                <button type="button" class="question-button" [disabled]="busy()" (click)="choose(question)">
+                  <span>{{ question.label }}</span><span aria-hidden="true">›</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (details(); as topic) {
+          <form class="details-card" (ngSubmit)="submitDetails()">
+            <h3>{{ topic === 'AVAILABILITY' ? 'Check table availability' : topic === 'MENU' ? 'Search for a dish' : 'Find your record' }}</h3>
+            @switch (topic) {
+              @case ('AVAILABILITY') {
+                <div class="detail-grid">
+                  <label>Reservation date<input type="date" name="date" [min]="minDate" [(ngModel)]="date" required></label>
+                  <label>Number of guests<input type="number" name="guests" min="1" max="50" step="1" [(ngModel)]="guests" required></label>
+                </div>
+              }
+              @case ('MENU') {
+                <label>Dish name or category<input name="menuSearch" [(ngModel)]="menuSearch" maxlength="100" placeholder="e.g. Biryani" required></label>
+              }
+              @case ('ORDER') {
+                <label>Order number<input name="orderReference" [(ngModel)]="orderReference" maxlength="80" placeholder="GK-..." required></label>
+              }
+              @case ('PAYMENT') {
+                <label>Order number<input name="orderReference" [(ngModel)]="orderReference" maxlength="80" placeholder="GK-..." required></label>
+              }
+              @case ('RESERVATION') {
+                <label>Reservation ID<input type="number" name="reservationId" min="1" step="1" [(ngModel)]="reservationId" required></label>
+              }
+            }
+            <div class="detail-actions">
+              <button type="submit" class="primary-action" [disabled]="busy()">Check details</button>
+              <button type="button" class="quiet-button" [disabled]="busy()" (click)="cancelDetails()">Cancel</button>
+            </div>
+          </form>
+        }
+
+        @if (activeFeedback()) {
+          <div class="feedback-card">
+            <strong>Are you satisfied with this answer?</strong>
+            <div class="feedback-actions">
+              <button type="button" class="feedback-yes" [disabled]="busy()" (click)="feedback(true)">Yes</button>
+              <button type="button" class="feedback-no" [disabled]="busy()" (click)="feedback(false)">No, I need help</button>
+            </div>
+          </div>
+        }
+        @if (!details()) {
+          <div class="follow-actions">
+            @if (lastTopic() === 'ORDER') {
+              <button type="button" class="quiet-button" [disabled]="busy()" (click)="openDetails('ORDER')">Check another order</button>
+            }
+            @if (lastTopic() === 'PAYMENT') {
+              <button type="button" class="quiet-button" [disabled]="busy()" (click)="openDetails('PAYMENT')">Check another order payment</button>
+            }
+            @if (lastTopic() === 'RESERVATION') {
+              <button type="button" class="quiet-button" [disabled]="busy()" (click)="openDetails('RESERVATION')">Check another reservation</button>
+            }
+            @if (lastTopic() === 'MENU') {
+              <button type="button" class="quiet-button" [disabled]="busy()" (click)="openDetails('MENU')">Search a dish</button>
+            }
+          </div>
+        }
+        @if (busy()) { <div class="loading-status" role="status"><span class="loading-dot"></span> Checking restaurant information…</div> }
+      </div>
+
+      <div class="composer">
+        @if (error()) {
+          <div class="error-box" role="alert">
+            <span>{{ error() }}</span>
+            @if (canRetry) { <button type="button" class="quiet-button" (click)="retry()" [disabled]="busy()">Retry</button> }
+          </div>
+        }
+        <form class="message-form" (ngSubmit)="send()">
+          <label class="sr-only" for="chat-message">Your question</label>
+          <input id="chat-message" type="text" name="draft" [(ngModel)]="draft" maxlength="500" placeholder="Type your question…" autocomplete="off" [disabled]="busy()">
+          <button type="submit" class="send-button" [disabled]="busy() || !draft.trim()">Send <span aria-hidden="true">➤</span></button>
+        </form>
+        <label class="ai-consent"><input type="checkbox" name="allowAi" [(ngModel)]="allowAi" [disabled]="busy()"> Allow external AI to interpret unfamiliar questions (optional; may be unavailable).</label>
+        <p class="composer-note">If enabled, your question may be sent to an external AI provider for classification. Restaurant answers come from our records.</p>
+      </div>
+    </section>
+  </main>
+</div>

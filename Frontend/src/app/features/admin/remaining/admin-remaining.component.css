@@ -1,0 +1,1232 @@
+/* ==========================================
+   GLOBAL WORKSPACE
+   ========================================== */
+
+:host {
+  display: block;
+  color: #0b402e;
+}
+
+.workspace {
+  padding: 24px;
+  min-width: 0;
+  background: #f5efe2;
+  font-family: inherit;
+}
+
+header,
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+h1,
+h2 {
+  font-family: Georgia, serif;
+  margin: 8px 0;
+  color: #0b402e;
+}
+
+h1 {
+  font-size: clamp(30px, 3vw, 46px);
+}
+
+h2 {
+  font-size: 28px;
+}
+
+small {
+  color: #92661e;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+p {
+  color: #56635b;
+  margin: 8px 0 16px;
+}
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+button {
+  cursor: pointer;
+  border: 1px solid #d7cebe;
+  background: #fffdf7;
+  color: #103d2e;
+  font-family: inherit;
+  font-weight: 700;
+  padding: 12px 16px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: #b6a079;
+  background: #f3eddf;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #0b402e;
+  color: #ffffff;
+  border-color: #0b402e;
+}
+
+.primary:hover:not(:disabled) {
+  background: #15553e;
+  color: #ffffff;
+}
+
+.active {
+  background: #d4ad5e;
+  color: #103d2e;
+  border-color: #d4ad5e;
+}
+
+nav button.active:hover:not(:disabled) {
+  background: #d4ad5e;
+}
+
+/* ==========================================
+   NAVIGATION AND ACTIONS
+   ========================================== */
+
+nav,
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+nav {
+  margin: 24px 0;
+}
+
+.qr-button {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.qr-button:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.cancel-button {
+  background: #fff5f5;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+/* ==========================================
+   PANELS AND CARDS
+   ========================================== */
+
+.panel,
+article {
+  background: #fcf8ef;
+  border: 1px solid #dfd8c8;
+  border-radius: 18px;
+  padding: 22px;
+  margin: 16px 0;
+  box-shadow: 0 5px 17px #473b1810;
+}
+
+.cards,
+.fields,
+.summary {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(190px, 1fr)
+  );
+  gap: 14px;
+}
+
+.cards article {
+  margin: 0;
+}
+
+article strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 12px;
+}
+
+/* ==========================================
+   FORM FIELDS
+   ========================================== */
+
+.fields {
+  align-items: end;
+  background: #f2ecdd;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 700;
+  display: grid;
+  gap: 8px;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #d5cebe;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #103d2e;
+  padding: 12px;
+  font: inherit;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #0b402e;
+  box-shadow: 0 0 0 2px #0b402e15;
+}
+
+input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: #0b402e;
+}
+
+/* ==========================================
+   DATA TABLES
+   ========================================== */
+
+.scroll {
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 14px;
+  border-bottom: 1px solid #ded7c8;
+}
+
+th {
+  background: #eee9dc;
+  white-space: nowrap;
+  color: #0b402e;
+}
+
+td {
+  vertical-align: middle;
+}
+
+tbody tr:hover {
+  background: #f5f0e4;
+}
+
+td .actions {
+  min-width: 180px;
+}
+
+/* ==========================================
+   RESERVATION STATUS BADGES
+   ========================================== */
+
+.pill {
+  display: inline-block;
+  padding: 7px 12px;
+  background: #deeddf;
+  color: #166534;
+  border-radius: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill[class*="pending" i] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pill[class*="confirmed" i] {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.pill[class*="checked" i] {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.pill[class*="completed" i] {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pill[class*="cancelled" i],
+.pill[class*="canceled" i] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.pill[class*="rejected" i],
+.pill[class*="no-show" i],
+.pill[class*="no_show" i] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.pill[class*="waiting" i] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* ==========================================
+   SUMMARY INFORMATION
+   ========================================== */
+
+.summary > div {
+  background: #f2ecdd;
+  padding: 14px;
+  border-radius: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary b {
+  color: #0b402e;
+  font-size: 14px;
+}
+
+.summary p {
+  margin: 10px 0;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.empty {
+  text-align: center;
+  padding: 28px;
+}
+
+/* ==========================================
+   RECORD DETAILS
+   ========================================== */
+
+#record-details-section {
+  scroll-margin-top: 24px;
+}
+
+/* ==========================================
+   RESERVATION QR CODE
+   ========================================== */
+
+.reservation-qr {
+  margin: 16px 0 24px;
+  padding: 24px;
+  border: 1px solid #dfd8c8;
+  border-radius: 16px;
+  background: #f2ecdd;
+  text-align: center;
+}
+
+.reservation-qr img {
+  display: block;
+  width: min(300px, 100%);
+  height: auto;
+  margin: 20px auto 16px;
+  background: #ffffff;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  image-rendering: pixelated;
+}
+
+.reservation-qr h3 {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  color: #0b402e;
+  margin: 10px 0;
+}
+
+.reservation-qr p {
+  margin: 8px 0;
+}
+
+.qr-status {
+  margin-bottom: 12px;
+}
+
+.qr-information {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+
+.qr-information span {
+  padding: 10px 14px;
+  border: 1px solid #dfd8c8;
+  border-radius: 8px;
+  background: #fffdf7;
+  font-weight: 700;
+  color: #0b402e;
+}
+
+.qr-unavailable {
+  padding: 24px;
+  color: #92400e;
+}
+
+/* ==========================================
+   RESERVATION CALENDAR
+   ========================================== */
+
+.reservation-calendar {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #dfd8c8;
+}
+
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.calendar-heading h3 {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  color: #0b402e;
+  margin: 0 0 8px;
+}
+
+.calendar-heading p {
+  margin: 0;
+  color: #68756b;
+  font-size: 14px;
+}
+
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.calendar-note {
+  font-size: 13px;
+  color: #68756b;
+  margin-bottom: 20px;
+}
+
+/* ==========================================
+   CALENDAR GRID
+   ========================================== */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(320px, 100%), 1fr)
+  );
+  align-items: start;
+  gap: 18px;
+}
+
+.calendar-day {
+  min-width: 0;
+  border: 1px solid #dfd8c8;
+  border-radius: 16px;
+  background: #fffdf7;
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.calendar-day:hover {
+  border-color: #c9ad73;
+  box-shadow: 0 5px 18px rgba(11, 64, 46, 0.07);
+}
+
+.calendar-day[open] {
+  border-color: #b69b64;
+}
+
+.calendar-day > summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  padding: 18px;
+}
+
+.calendar-day > summary::-webkit-details-marker {
+  display: none;
+}
+
+.calendar-day > summary:focus-visible {
+  outline: 2px solid #0b402e;
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+/* ==========================================
+   CALENDAR DATE HEADER
+   ========================================== */
+
+.calendar-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.calendar-weekday {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #92661e;
+  margin-bottom: 6px;
+}
+
+.calendar-day-header h4 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  color: #0b402e;
+  margin: 0;
+}
+
+/* ==========================================
+   CALENDAR AVAILABILITY BADGES
+   ========================================== */
+
+.calendar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #ede9df;
+  color: #56635b;
+}
+
+.calendar-open {
+  background: #dcf5e6;
+  color: #166534;
+}
+
+.calendar-near {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.calendar-full {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ==========================================
+   DAILY STATISTICS
+   ========================================== */
+
+.calendar-statistics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.calendar-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #f2ecdd;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.calendar-stat strong {
+  color: #0b402e;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.calendar-stat span {
+  color: #667268;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==========================================
+   CALENDAR STATUS COUNTS
+   ========================================== */
+
+.calendar-status-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.calendar-status-counts .pill {
+  font-size: 11px;
+  padding: 6px 9px;
+}
+
+.calendar-status-counts .pill:nth-child(1) {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.calendar-status-counts .pill:nth-child(2) {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.calendar-status-counts .pill:nth-child(3) {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ==========================================
+   EXPAND AND COLLAPSE
+   ========================================== */
+
+.calendar-expand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 13px;
+  border-top: 1px solid #ebe4d6;
+  color: #0b402e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.calendar-arrow {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.calendar-day[open] .calendar-arrow {
+  transform: rotate(180deg);
+}
+
+/* ==========================================
+   EXPANDED RESERVATION LIST
+   ========================================== */
+
+.calendar-reservation-list {
+  padding: 14px;
+  border-top: 1px solid #dfd8c8;
+  background: #f5efe2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calendar-reservation {
+  background: #fffdf7;
+  border: 1px solid #e4dece;
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.calendar-reservation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.calendar-reservation-header strong {
+  font-size: 15px;
+  color: #0b402e;
+}
+
+.calendar-reservation-header .pill {
+  font-size: 10px;
+  padding: 6px 9px;
+}
+
+/* ==========================================
+   CALENDAR RESERVATION DETAILS
+   ========================================== */
+
+.calendar-reservation-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.calendar-reservation-info > div {
+  min-width: 0;
+}
+
+.calendar-reservation-info span {
+  display: block;
+  font-size: 11px;
+  color: #748075;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.calendar-reservation-info b {
+  display: block;
+  font-size: 13px;
+  color: #0b402e;
+  overflow-wrap: anywhere;
+}
+
+.calendar-special-request {
+  margin-top: 12px;
+  background: #f2ecdd;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.calendar-special-request span {
+  font-size: 11px;
+  color: #92661e;
+  font-weight: 800;
+}
+
+.calendar-special-request p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.calendar-empty {
+  padding: 20px 10px;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #758075;
+}
+
+/* ==========================================
+   ACTION MODAL
+   ========================================== */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #10271db0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.dialog {
+  background: #fcf8ef;
+  border-radius: 18px;
+  padding: 24px;
+  width: min(780px, 95%);
+  max-height: 85vh;
+  overflow: auto;
+  box-sizing: border-box;
+  box-shadow: 0 15px 40px #00000025;
+}
+
+/* ==========================================
+   SUCCESS AND ERROR NOTIFICATIONS
+   ========================================== */
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  background: #def0e3;
+  color: #124b33;
+  padding: 18px;
+  border-radius: 10px;
+  z-index: 1100;
+  box-shadow: 0 8px 30px #0002;
+  max-width: min(400px, calc(100vw - 48px));
+}
+
+.toast.error {
+  background: #fce4df;
+  color: #962d25;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 768px) {
+
+  .calendar-grid {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(260px, 100%), 1fr)
+    );
+  }
+
+  .calendar-heading h3 {
+    font-size: 24px;
+  }
+
+  .calendar-day > summary {
+    padding: 14px;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .workspace {
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .cards,
+  .fields,
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  nav {
+    gap: 6px;
+  }
+
+  nav button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .reservation-qr {
+    padding: 16px;
+  }
+
+  .dialog {
+    padding: 16px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .calendar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .calendar-reservation-info {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* ==========================================
+   PAYMENT TRANSACTION TABLES ONLY
+   ========================================== */
+
+.payment-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+}
+
+.payment-table-scroll table {
+  table-layout: fixed;
+  min-width: 950px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.payment-history-scroll table {
+  min-width: 1050px;
+}
+
+.payment-table-scroll th,
+.payment-table-scroll td {
+  box-sizing: border-box;
+  padding: 9px 8px;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.payment-table-scroll th[data-column="id"] {
+  width: 40px;
+}
+
+.payment-table-scroll th[data-column="internalTransactionRef"] {
+  width: 140px;
+}
+
+.payment-table-scroll th[data-column="status"] {
+  width: 133px;
+}
+
+.payment-table-scroll th[data-column="amountPaid"],
+.payment-table-scroll th[data-column="balanceDue"],
+.payment-table-scroll th[data-column="totalRefundedAmount"] {
+  width: 91px;
+  text-align: right;
+}
+
+.payment-table-scroll td[data-column="amountPaid"],
+.payment-table-scroll td[data-column="balanceDue"],
+.payment-table-scroll td[data-column="totalRefundedAmount"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-table-scroll td {
+  line-height: 1.4;
+}
+
+.payment-table-scroll th:last-child,
+.payment-table-scroll td:last-child {
+  width: 194px;
+  background: #fcf8ef;
+}
+
+.payment-table-scroll th:last-child {
+  background: #eee9dc;
+}
+
+.payment-table-scroll tr:hover td:last-child {
+  background: #f5f0e4;
+}
+
+.payment-table-scroll td .actions {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+}
+
+.payment-table-scroll td .actions button {
+  padding: 7px 5px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  border-radius: 7px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.payment-table-scroll .pill {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  font-size: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.payment-table-scroll .pill.payment-success {
+  background: #deeddf;
+  color: #166534;
+}
+
+.payment-table-scroll .pill.payment-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.payment-table-scroll .pill.payment-refunded {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.payment-table-scroll .pill.payment-failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.payment-history-notice {
+  padding: 10px 14px;
+  border: 1px solid #ddd4bf;
+  border-radius: 9px;
+  background: #f2ecdd;
+  color: #103d2e;
+}
+
+.payment-history-notice.payment-history-error {
+  background: #fff1f1;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+/* Keep actions accessible on desktop when a wide table must scroll.
+   On smaller screens allow the entire table, including actions, to scroll. */
+@media (min-width: 1200px) {
+  .payment-table-scroll th:last-child,
+  .payment-table-scroll td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    box-shadow: -2px 0 5px #473b1810;
+  }
+}
+
+
+/* Payment audit details: no raw installment/refund JSON. */
+.payment-detail-history {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ded7c8;
+  min-width: 0;
+}
+
+.payment-detail-history-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.payment-detail-history-heading h3 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  color: #0b402e;
+  margin: 0;
+}
+
+.payment-detail-history-heading span {
+  color: #536257;
+  font-size: 13px;
+}
+
+.payment-detail-history .scroll {
+  border: 1px solid #ded7c8;
+  border-radius: 10px;
+}
+
+.payment-detail-history table {
+  min-width: 760px;
+  font-size: 13px;
+}
+
+.payment-detail-history th,
+.payment-detail-history td {
+  padding: 12px 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.payment-detail-history .payment-history-amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-detail-empty {
+  background: #f2ecdd;
+  border-radius: 10px;
+  padding: 20px;
+  color: #536257;
+  margin: 0;
+}
+
+.payment-detail-grid .payment-status-summary {
+  grid-column: 1 / -1;
+}
+
+.payment-detail-grid .pill,
+.payment-detail-history .pill {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.payment-detail-grid .pill.payment-success,
+.payment-detail-history .pill.payment-success {
+  background: #deeddf;
+  color: #166534;
+}
+.payment-detail-grid .pill.payment-pending,
+.payment-detail-history .pill.payment-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+.payment-detail-grid .pill.payment-refunded,
+.payment-detail-history .pill.payment-refunded {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.payment-detail-grid .pill.payment-failed,
+.payment-detail-history .pill.payment-failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+
+/* Payment reconciliation report — scoped to the payment tab. */
+.reconciliation-period {
+  color: #536257;
+  margin: 12px 0 18px;
+}
+
+.reconciliation-cards {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.reconciliation-cards article {
+  background: #f2ecdd;
+  box-shadow: none;
+}
+
+.reconciliation-cards strong {
+  font-size: clamp(22px, 2vw, 30px);
+  overflow-wrap: anywhere;
+}
+
+.reconciliation-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.reconciliation-breakdown section {
+  min-width: 0;
+}
+
+.reconciliation-breakdown h3 {
+  font-family: Georgia, serif;
+  color: #0b402e;
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.reconciliation-breakdown .scroll {
+  border: 1px solid #ded7c8;
+  border-radius: 10px;
+}
+
+.reconciliation-breakdown th,
+.reconciliation-breakdown td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.reconciliation-breakdown td:last-child,
+.reconciliation-breakdown th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reconciliation-breakdown .pill {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.reconciliation-breakdown .payment-success { background: #deeddf; color: #166534; }
+.reconciliation-breakdown .payment-pending { background: #fef3c7; color: #92400e; }
+.reconciliation-breakdown .payment-refunded { background: #dbeafe; color: #1d4ed8; }
+.reconciliation-breakdown .payment-failed { background: #fee2e2; color: #b91c1c; }
+
+.reconciliation-note {
+  font-size: 13px;
+  color: #536257;
+  margin: 20px 0 0;
+}
+
+/* Keep the installment/refund table ID and status text readable. */
+.payment-detail-history table th:first-child,
+.payment-detail-history table td:first-child {
+  white-space: nowrap;
+  min-width: 26px;
+}
+.payment-detail-history .pill {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Revenue and sales summary — scoped to the four sales report tabs. */
+.revenue-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.revenue-breakdown-heading {
+  margin: 28px 0 14px;
+  font-size: 24px;
+}
+@media (max-width: 1100px) {
+  .revenue-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .revenue-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Reports and kitchen management: scoped, readable breakdowns. */
+.kitchen-metrics { margin: 18px 0; }
+.kitchen-metrics p { font-size: 19px; font-weight: 700; color: #0b402e; }
+.workflow-danger { background: #fee2e2; color: #b91c1c; }
+.workflow-warning { background: #fef3c7; color: #92400e; }
+.workflow-success { background: #dcfce7; color: #166534; }
+.workflow-neutral { background: #e9e5da; color: #56635b; }
+.kitchen-delayed td:first-child { border-left: 4px solid #b91c1c; }
+.structured-detail { margin: 12px 0; }
+.structured-detail dt { font-weight: 700; color: #0b402e; margin-top: 10px; }
+.structured-detail dd { margin: 4px 0 0 8px; overflow-wrap: anywhere; }
+.structured-detail .structured-detail { border-left: 2px solid #d4ad5e; padding-left: 12px; }
+.dialog input[readonly] { background: #f2ecdd; color: #56635b; }
+@media (max-width: 600px) {
+  .reconciliation-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+.kitchen-alert-card { border-color: #dca6a6; background: #fff0ec; }
+.kitchen-alert-card strong { color: #b91c1c; }

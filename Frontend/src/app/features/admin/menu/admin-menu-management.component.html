@@ -1,0 +1,1246 @@
+
+<section class="menu-page">
+
+  <header class="heading">
+    <div>
+      <div class="crumb">
+        <a routerLink="/admin/dashboard">Dashboard</a> / Menu Management
+      </div>
+
+      <p class="eyebrow">GODAVARI’S KITCHEN · ADMIN PORTAL</p>
+
+      <h1>Menu Management</h1>
+
+      <p>Manage your dishes, live prices, availability and catalogue in one place.</p>
+    </div>
+
+    <div class="actions">
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="refresh()"
+        [disabled]="loading()||saving()">
+        ↻ Refresh menu
+      </button>
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="openImport()"
+        [disabled]="loading()||saving()||importLoading()||!catalogue()">
+        ⇧ Import catalogue
+      </button>
+
+      <button
+        type="button"
+        class="primary"
+        (click)="open()"
+        [disabled]="loading()||saving()||!catalogue()">
+        + Add dish
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ==========================================
+       TOP SIX SUMMARY CARDS
+       ========================================== -->
+
+  <div class="summary" aria-label="Menu summary">
+
+    <button
+      *ngFor="let card of cards()"
+      type="button"
+      class="stat"
+      [class.selected]="filter()===card.key"
+      [attr.aria-pressed]="filter()===card.key"
+      (click)="selectFilter(card.key)"
+      [disabled]="loading()||saving()||!catalogue()">
+
+      <span
+        class="stat-icon"
+        [ngClass]="card.tone"
+        aria-hidden="true">
+        {{card.icon}}
+      </span>
+
+      <span>
+        <small>{{card.label}}</small>
+        <strong>{{catalogue()?card.count:'—'}}</strong>
+      </span>
+
+      <span class="stat-arrow" aria-hidden="true">→</span>
+
+    </button>
+
+  </div>
+
+  <!-- ==========================================
+       CATALOGUE NOTICE AND NOTIFICATIONS
+       ========================================== -->
+
+  <div class="notice">
+
+    <strong>Catalogue controls</strong>
+
+    <span>
+      Database prices are used at checkout.
+      Inactive dishes are hidden from live menu APIs;
+      unavailable and sold-out dishes cannot be ordered.
+      Review prices and dietary information before publishing.
+    </span>
+
+  </div>
+
+  <p class="success toast" role="status" *ngIf="success()">
+    ✓ {{success()}}
+  </p>
+
+  <p class="error" role="alert" *ngIf="error()">
+    {{error()}}
+  </p>
+
+  <p class="muted" role="status" *ngIf="loading()">
+    Loading menu from database…
+  </p>
+
+  <ng-container *ngIf="catalogue() as data">
+
+    <!-- ==========================================
+         ADD / EDIT DISH PANEL
+         ========================================== -->
+
+    <section
+      class="panel editor"
+      id="menu-editor"
+      *ngIf="form as f">
+
+      <div class="panel-heading">
+
+        <div>
+          <p class="eyebrow">DISH DETAILS</p>
+
+          <h2>{{editItem()?'Edit dish':'Add new dish'}}</h2>
+
+          <p class="muted">
+            Use the existing category list.
+            New dishes start inactive until you choose to publish.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="close()"
+          [disabled]="saving()">
+          Close
+        </button>
+
+      </div>
+
+      <form
+        #dishForm="ngForm"
+        (ngSubmit)="dishForm.valid && save()">
+
+        <fieldset [disabled]="saving()">
+
+          <div class="edit-grid">
+
+            <label>
+              Dish name
+
+              <input
+                name="name"
+                [(ngModel)]="f.name"
+                maxlength="100"
+                required
+                placeholder="e.g. Chicken Dum Biryani">
+            </label>
+
+            <label>
+              Category
+
+              <select
+                name="category"
+                [(ngModel)]="f.category"
+                required>
+
+                <option value="">Choose category</option>
+
+                <option
+                  *ngFor="let c of data.categories"
+                  [value]="c">
+                  {{label(c)}}
+                </option>
+
+              </select>
+            </label>
+
+            <label>
+              Price (₹)
+
+              <input
+                name="price"
+                type="number"
+                [(ngModel)]="f.price"
+                step="0.01"
+                min="0.01"
+                max="99999999.99"
+                required>
+            </label>
+
+            <label>
+              Dietary classification
+
+              <select
+                name="vegetarian"
+                [(ngModel)]="f.vegetarian"
+                required>
+
+                <option [ngValue]="null">
+                  Verify recipe / select
+                </option>
+
+                <option [ngValue]="true">
+                  Vegetarian
+                </option>
+
+                <option [ngValue]="false">
+                  Non-vegetarian
+                </option>
+
+              </select>
+            </label>
+
+            <label>
+              Spice level
+
+              <select
+                name="spice"
+                [(ngModel)]="f.spiceLevel"
+                required>
+
+                <option
+                  *ngFor="let s of data.spiceLevels"
+                  [value]="s">
+                  {{label(s)}}
+                </option>
+
+              </select>
+            </label>
+
+            <label>
+              Preparation (minutes)
+
+              <input
+                name="prep"
+                type="number"
+                min="1"
+                step="1"
+                [(ngModel)]="f.preparationTime">
+            </label>
+
+            <label>
+              Serving size
+
+              <input
+                name="serving"
+                [(ngModel)]="f.servingSize"
+                maxlength="100">
+            </label>
+
+            <label>
+              Calories (optional)
+
+              <input
+                name="calories"
+                type="number"
+                min="0"
+                step="1"
+                [(ngModel)]="f.calories">
+            </label>
+
+            <label class="wide">
+              Description
+
+              <textarea
+                name="desc"
+                [(ngModel)]="f.description"
+                maxlength="1000"
+                rows="3">
+              </textarea>
+            </label>
+
+            <label class="wide">
+              Ingredients
+
+              <textarea
+                name="ingredients"
+                [(ngModel)]="f.ingredients"
+                maxlength="5000"
+                rows="2">
+              </textarea>
+            </label>
+
+            <label class="wide">
+              Allergens (verify with kitchen)
+
+              <textarea
+                name="allergens"
+                [(ngModel)]="f.allergens"
+                maxlength="5000"
+                rows="2">
+              </textarea>
+            </label>
+
+            <!-- DISH IMAGE -->
+
+            <div class="wide image-edit">
+
+              <span class="thumb large">
+
+                <span aria-hidden="true">🍽</span>
+
+                <img
+                  *ngIf="image(f) as src"
+                  [src]="src"
+                  [alt]="f.name"
+                  (load)="imageLoaded($event)"
+                  (error)="imageError($event)">
+
+              </span>
+
+              <label>
+                Image asset path
+
+                <input
+                  name="image"
+                  [(ngModel)]="f.imageUrl"
+                  maxlength="500"
+                  placeholder="assets/images/menu/CATEGORY/dish.png">
+
+                <small>
+                  Use an existing local asset or /uploads/ path.
+                  No remote URL or file upload in this form.
+                </small>
+
+              </label>
+
+            </div>
+
+          </div>
+
+          <!-- ==========================================
+               VISIBILITY AND PROMOTIONS
+               ========================================== -->
+
+          <h3>Visibility & promotions</h3>
+
+          <div class="check-grid">
+
+            <label class="check">
+
+              <input
+                name="active"
+                type="checkbox"
+                [ngModel]="f.active"
+                (ngModelChange)="onActiveChange(f,$event)">
+
+              Published / active
+
+            </label>
+
+            <label class="check">
+
+              <input
+                name="available"
+                type="checkbox"
+                [(ngModel)]="f.available"
+                [disabled]="!f.active">
+
+              Available to order
+
+            </label>
+
+            <label class="check">
+
+              <input
+                name="stock"
+                type="checkbox"
+                [(ngModel)]="f.outOfStock">
+
+              Sold out
+
+            </label>
+
+            <label class="check">
+
+              <input
+                name="featured"
+                type="checkbox"
+                [(ngModel)]="f.featured">
+
+              Featured dish
+
+            </label>
+
+            <label class="check">
+
+              <input
+                name="signature"
+                type="checkbox"
+                [(ngModel)]="f.signature">
+
+              Chef's signature
+
+            </label>
+
+            <label>
+              Featured priority
+
+              <input
+                name="priority"
+                type="number"
+                min="0"
+                step="1"
+                [(ngModel)]="f.featuredPriority">
+
+            </label>
+
+          </div>
+
+          <!-- ==========================================
+               SEASON AND SCHEDULING
+               ========================================== -->
+
+          <h3>Season & scheduling</h3>
+
+          <p class="muted">
+            Date and time ranges use the restaurant backend’s local clock.
+          </p>
+
+          <div class="check-grid">
+
+            <label class="check">
+
+              <input
+                name="seasonal"
+                type="checkbox"
+                [(ngModel)]="f.seasonal">
+
+              Seasonal availability
+
+            </label>
+
+            <label *ngIf="f.seasonal">
+              Season starts
+
+              <input
+                type="date"
+                name="seasonStart"
+                [(ngModel)]="f.seasonStartDate"
+                required>
+
+            </label>
+
+            <label *ngIf="f.seasonal">
+              Season ends
+
+              <input
+                type="date"
+                name="seasonEnd"
+                [(ngModel)]="f.seasonEndDate"
+                required>
+
+            </label>
+
+            <label class="check">
+
+              <input
+                name="scheduled"
+                type="checkbox"
+                [(ngModel)]="f.scheduled">
+
+              Schedule availability
+
+            </label>
+
+            <label *ngIf="f.scheduled">
+              Available from
+
+              <input
+                type="datetime-local"
+                name="scheduleStart"
+                [(ngModel)]="f.scheduleStartDateTime"
+                step="1"
+                required>
+
+            </label>
+
+            <label *ngIf="f.scheduled">
+              Available until
+
+              <input
+                type="datetime-local"
+                name="scheduleEnd"
+                [(ngModel)]="f.scheduleEndDateTime"
+                step="1"
+                required>
+
+            </label>
+
+          </div>
+
+        </fieldset>
+
+        <p class="error" role="alert" *ngIf="error()">
+          {{error()}}
+        </p>
+
+        <div class="actions">
+
+          <button
+            type="submit"
+            class="primary"
+            [disabled]="saving()||!dishForm.valid">
+
+            {{saving()?'Saving…':'Save dish'}}
+
+          </button>
+
+          <button
+            type="button"
+            class="secondary"
+            (click)="close()"
+            [disabled]="saving()">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- ==========================================
+         CATALOGUE IMPORT PANEL
+         ========================================== -->
+
+    <p
+      class="muted"
+      role="status"
+      *ngIf="importLoading()">
+
+      Reading local catalogue…
+
+    </p>
+
+    <section
+      class="panel"
+      id="menu-import"
+      *ngIf="importRows() as drafts">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <p class="eyebrow">CATALOGUE ONBOARDING</p>
+
+          <h2>Import missing dishes</h2>
+
+          <p class="muted">
+            {{drafts.length}} missing ·
+            {{skipped}} already listed / duplicate ·
+            {{importSelected().length}} selected
+          </p>
+
+        </div>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="closeImport()"
+          [disabled]="saving()">
+
+          Close
+
+        </button>
+
+      </div>
+
+      <p class="notice">
+        Catalogue prices are proposals.
+        Review each selected price and choose its verified
+        dietary classification. Existing database records
+        are never overwritten, and catalogue IDs are not
+        used as database IDs.
+      </p>
+
+      <div class="actions import-controls">
+
+        <label>
+          Category
+
+          <select
+            [ngModel]="importCategory()"
+            (ngModelChange)="importCategory.set($event)"
+            [disabled]="saving()">
+
+            <option value="">All categories</option>
+
+            <option
+              *ngFor="let c of data.categories"
+              [value]="c">
+
+              {{label(c)}}
+
+            </option>
+
+          </select>
+
+        </label>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="selectImportPage(true)"
+          [disabled]="saving()||!importVisible().length">
+
+          Select shown
+
+        </button>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="selectImportPage(false)"
+          [disabled]="saving()||!importVisible().length">
+
+          Clear shown
+
+        </button>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="classifySelectedShown(true)"
+          [disabled]="saving()||!importSelected().length">
+
+          Mark selected shown vegetarian
+
+        </button>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="classifySelectedShown(false)"
+          [disabled]="saving()||!importSelected().length">
+
+          Mark selected shown non-vegetarian
+
+        </button>
+
+      </div>
+
+      <div
+        class="table-scroll import-scroll"
+        *ngIf="drafts.length">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th scope="col">Select</th>
+              <th scope="col">Dish</th>
+              <th scope="col">Category</th>
+              <th scope="col">Review price (₹)</th>
+              <th scope="col">Verified diet</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let d of importVisible(); trackBy: draftKey">
+
+              <td>
+
+                <input
+                  class="tick"
+                  type="checkbox"
+                  [ngModel]="d.selected"
+                  (ngModelChange)="changeDraft(d,'selected',$event)"
+                  [attr.aria-label]="'Select '+d.name"
+                  [disabled]="saving()">
+
+              </td>
+
+              <td>
+
+                <div class="dish">
+
+                  <span class="thumb">
+
+                    <span aria-hidden="true">🍽</span>
+
+                    <img
+                      *ngIf="image(d) as src"
+                      [src]="src"
+                      [alt]="d.name"
+                      loading="lazy"
+                      (load)="imageLoaded($event)"
+                      (error)="imageError($event)">
+
+                  </span>
+
+                  <strong>{{d.name}}</strong>
+
+                </div>
+
+              </td>
+
+              <td>{{label(d.category)}}</td>
+
+              <td>
+
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  [ngModel]="d.price"
+                  (ngModelChange)="changeDraft(d,'price',$event)"
+                  [attr.aria-label]="'Price for '+d.name"
+                  [disabled]="saving()">
+
+              </td>
+
+              <td>
+
+                <select
+                  [ngModel]="d.vegetarian"
+                  (ngModelChange)="changeDraft(d,'vegetarian',$event)"
+                  [attr.aria-label]="'Diet for '+d.name"
+                  [disabled]="saving()">
+
+                  <option [ngValue]="null">Select diet</option>
+
+                  <option [ngValue]="true">Vegetarian</option>
+
+                  <option [ngValue]="false">Non-vegetarian</option>
+
+                </select>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p class="empty" *ngIf="!importVisible().length">
+        No missing dishes in this selection.
+      </p>
+
+      <label class="check">
+
+        <input
+          type="checkbox"
+          [(ngModel)]="importPublish"
+          (ngModelChange)="importConfirmed=false"
+          [disabled]="saving()">
+
+        Publish selected dishes immediately
+        (otherwise save inactive)
+
+      </label>
+
+      <label class="check">
+
+        <input
+          type="checkbox"
+          [(ngModel)]="importConfirmed"
+          [disabled]="saving()">
+
+        I have reviewed all selected prices and dietary classifications.
+
+      </label>
+
+      <p class="error" role="alert" *ngIf="error()">
+        {{error()}}
+      </p>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="primary"
+          (click)="commitImport()"
+          [disabled]="saving()||!importSelected().length||!importConfirmed">
+
+          {{saving()?'Importing…':'Import '+importSelected().length+' selected dishes'}}
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         RESTAURANT MENU LIST
+         ========================================== -->
+
+    <section
+      class="panel"
+      id="menu-list"
+      aria-label="Menu list">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <h2>Restaurant menu</h2>
+
+          <p class="muted">
+            {{data.categories.length}} categories ·
+            {{rows().length}} database dishes ·
+            {{manifestCount()}} local catalogue entries
+          </p>
+
+        </div>
+
+        <span class="count-pill">
+          {{filtered().length}} matching dishes
+        </span>
+
+      </div>
+
+      <!-- ==========================================
+           SEARCH AND FILTERS
+           ========================================== -->
+
+      <div class="filter-grid">
+
+        <label>
+          Search
+
+          <input
+            type="search"
+            placeholder="Dish name or category"
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event);page.set(0)">
+
+        </label>
+
+        <label>
+          Category
+
+          <select
+            [ngModel]="category()"
+            (ngModelChange)="category.set($event);page.set(0)">
+
+            <option value="">All categories</option>
+
+            <option
+              *ngFor="let c of data.categories"
+              [value]="c">
+
+              {{label(c)}}
+
+            </option>
+
+          </select>
+
+        </label>
+
+        <label>
+          Diet
+
+          <select
+            [ngModel]="diet()"
+            (ngModelChange)="diet.set($event);page.set(0)">
+
+            <option value="">All diets</option>
+
+            <option value="veg">Vegetarian</option>
+
+            <option value="nonveg">Non-vegetarian</option>
+
+          </select>
+
+        </label>
+
+        <label>
+          Status
+
+          <select
+            [ngModel]="filter()"
+            (ngModelChange)="filter.set($event);page.set(0)">
+
+            <option
+              *ngFor="let c of cards()"
+              [value]="c.key">
+
+              {{c.label}}
+
+            </option>
+
+          </select>
+
+        </label>
+
+        <label>
+          Sort by
+
+          <select
+            [ngModel]="sort()"
+            (ngModelChange)="sort.set($event);page.set(0)">
+
+            <option value="name">Name A–Z</option>
+
+            <option value="newest">Newest first</option>
+
+            <option value="price-low">Price: low to high</option>
+
+            <option value="price-high">Price: high to low</option>
+
+            <option value="popular">
+              Best selling (delivered units)
+            </option>
+
+          </select>
+
+        </label>
+
+        <label>
+          Rows
+
+          <select
+            [ngModel]="size()"
+            (ngModelChange)="size.set($event);page.set(0)">
+
+            <option [ngValue]="15">15</option>
+
+            <option [ngValue]="30">30</option>
+
+            <option [ngValue]="50">50</option>
+
+          </select>
+
+        </label>
+
+        <div class="actions">
+
+          <button
+            class="secondary"
+            type="button"
+            (click)="reset()">
+
+            Reset filters
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- ==========================================
+           BULK PRICE MANAGEMENT
+           ========================================== -->
+
+      <div class="bulk-bar">
+
+        <span>
+
+          <strong>{{selected().size}} selected</strong>
+
+          · Edit prices directly in the table.
+          Changes are saved together.
+
+        </span>
+
+        <div class="actions">
+
+          <button
+            class="secondary"
+            type="button"
+            (click)="selectPage(true)"
+            [disabled]="saving()||loading()||!visible().length">
+
+            Select page
+
+          </button>
+
+          <button
+            class="secondary"
+            type="button"
+            (click)="clearSelected()"
+            [disabled]="saving()||!selected().size">
+
+            Clear selection
+
+          </button>
+
+          <button
+            class="primary"
+            type="button"
+            (click)="savePrices()"
+            [disabled]="saving()||loading()||!selected().size">
+
+            Save selected prices
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <p class="error" role="alert" *ngIf="error()">
+        {{error()}}
+      </p>
+
+      <!-- ==========================================
+           MENU TABLE
+           ========================================== -->
+
+      <div class="table-scroll" *ngIf="visible().length">
+
+        <table class="menu-table">
+
+          <thead>
+
+            <tr>
+
+              <th scope="col">Select</th>
+
+              <th scope="col">Dish</th>
+
+              <th scope="col">Category</th>
+
+              <th scope="col">Live price (₹)</th>
+
+              <th scope="col">Status</th>
+
+              <th scope="col">Delivered units</th>
+
+              <th scope="col">Action</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let i of visible()">
+
+              <!-- SELECT DISH -->
+
+              <td>
+
+                <input
+                  class="tick"
+                  type="checkbox"
+                  [ngModel]="selected().has(i.id)"
+                  (ngModelChange)="toggleSelected(i.id,$event)"
+                  [attr.aria-label]="'Select '+i.name"
+                  [disabled]="saving()||loading()">
+
+              </td>
+
+              <!-- DISH IMAGE AND NAME -->
+
+              <td>
+
+                <div class="dish">
+
+                  <span class="thumb">
+
+                    <span aria-hidden="true">🍽</span>
+
+                    <img
+                      *ngIf="image(i) as src"
+                      [src]="src"
+                      [alt]="i.name"
+                      loading="lazy"
+                      (load)="imageLoaded($event)"
+                      (error)="imageError($event)">
+
+                  </span>
+
+                  <span>
+
+                    <strong>{{i.name}}</strong>
+
+                    <small>
+
+                      {{i.vegetarian===true?'Vegetarian':i.vegetarian===false?'Non-vegetarian':'Diet unverified'}}
+
+                      <span *ngIf="i.featured">
+                        · ★ Featured
+                      </span>
+
+                      <span *ngIf="i.signature">
+                        · Signature
+                      </span>
+
+                    </small>
+
+                  </span>
+
+                </div>
+
+              </td>
+
+              <!-- CATEGORY -->
+
+              <td>{{label(i.category)}}</td>
+
+              <!-- PRICE -->
+
+              <td>
+
+                <input
+                  class="price"
+                  type="number"
+                  min="0.01"
+                  max="99999999.99"
+                  step="0.01"
+                  [ngModel]="getPrice(i)"
+                  (ngModelChange)="setPrice(i,$event)"
+                  [attr.aria-label]="'Price for '+i.name"
+                  [disabled]="saving()||loading()">
+
+                <small *ngIf="getPrice(i)!==i.price">
+
+                  Current: {{money.format(i.price??0)}}
+
+                </small>
+
+              </td>
+
+              <!-- STATUS -->
+
+              <td>
+
+                <span
+                  class="status"
+                  [attr.data-status]="status(i)">
+
+                  {{label(status(i))}}
+
+                </span>
+
+              </td>
+
+              <!-- DELIVERED UNITS -->
+
+              <td>{{units(i)}}</td>
+
+              <!-- ==========================================
+                   UPDATED: EDIT AND DELETE ACTIONS
+                   ========================================== -->
+
+              <td>
+
+                <div class="row-actions">
+
+                  <!-- EXISTING EDIT BUTTON -->
+
+                  <button
+                    class="secondary"
+                    type="button"
+                    (click)="open(i)"
+                    [disabled]="saving()||loading()">
+
+                    Edit dish →
+
+                  </button>
+
+                  <!-- NEW DELETE BUTTON -->
+
+                  <button
+                    class="delete-btn"
+                    type="button"
+                    (click)="deleteDish(i)"
+                    [disabled]="saving()||loading()||importLoading()||!i.active||deletingId()!==null"
+                    [attr.aria-label]="'Remove '+i.name+' from live menu'"
+                    [attr.title]="i.active?'Remove dish from live menu':'Dish is already inactive'">
+
+                    {{deletingId()===i.id?'Removing…':'Delete dish'}}
+
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- EMPTY STATE -->
+
+      <p
+        class="empty"
+        *ngIf="!visible().length&&!loading()">
+
+        No dishes match these filters.
+
+      </p>
+
+      <!-- ==========================================
+           PAGINATION
+           ========================================== -->
+
+      <div class="pagination">
+
+        <span>
+
+          {{filtered().length?page()*size()+1:0}}–{{page()*size()+visible().length}}
+          of {{filtered().length}} dishes
+
+        </span>
+
+        <div class="actions">
+
+          <button
+            class="secondary"
+            type="button"
+            (click)="changePage(page()-1)"
+            [disabled]="page()===0">
+
+            ← Previous
+
+          </button>
+
+          <span>
+            Page {{pages()?page()+1:0}} of {{pages()}}
+          </span>
+
+          <button
+            class="secondary"
+            type="button"
+            (click)="changePage(page()+1)"
+            [disabled]="page()+1>=pages()">
+
+            Next →
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </ng-container>
+
+</section>

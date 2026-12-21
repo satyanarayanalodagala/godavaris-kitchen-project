@@ -1,0 +1,975 @@
+<section class="managers-page">
+
+  <!-- PAGE HEADER -->
+
+  <header class="heading">
+
+    <div>
+
+      <div class="crumb">
+        <a routerLink="/admin/dashboard">
+          Dashboard
+        </a>
+        / Managers
+      </div>
+
+      <p class="eyebrow">
+        GODAVARI’S KITCHEN · ADMIN PORTAL
+      </p>
+
+      <h1>Manager Management</h1>
+
+      <p class="muted">
+        Create and manage restaurant manager accounts,
+        profiles and account status.
+      </p>
+
+    </div>
+
+    <div class="actions">
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="refresh()"
+        [disabled]="
+          loading() ||
+          saving() ||
+          sendingEmail()
+        ">
+
+        ↻ Refresh managers
+
+      </button>
+
+      <button
+        type="button"
+        class="primary"
+        (click)="openCreate()"
+        [disabled]="
+          loading() ||
+          saving() ||
+          sendingEmail() ||
+          !loaded()
+        ">
+
+        + Add manager
+
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- SUMMARY CARDS -->
+
+  <div class="summary">
+
+    <button
+      type="button"
+      class="stat"
+      [class.selected]="status() === 'ALL'"
+      (click)="selectStatus('ALL')">
+
+      <span class="stat-icon sage">♙</span>
+
+      <span>
+
+        <small>Total Managers</small>
+
+        <strong>
+          {{ loaded() ? totalManagers() : '—' }}
+        </strong>
+
+      </span>
+
+    </button>
+
+    <button
+      type="button"
+      class="stat"
+      [class.selected]="status() === 'ACTIVE'"
+      (click)="selectStatus('ACTIVE')">
+
+      <span class="stat-icon green">✓</span>
+
+      <span>
+
+        <small>Active Managers</small>
+
+        <strong>
+          {{ loaded() ? activeManagers() : '—' }}
+        </strong>
+
+      </span>
+
+    </button>
+
+    <button
+      type="button"
+      class="stat"
+      [class.selected]="status() === 'INACTIVE'"
+      (click)="selectStatus('INACTIVE')">
+
+      <span class="stat-icon red">×</span>
+
+      <span>
+
+        <small>Inactive Managers</small>
+
+        <strong>
+          {{ loaded() ? inactiveManagers() : '—' }}
+        </strong>
+
+      </span>
+
+    </button>
+
+    <div class="stat static">
+
+      <span class="stat-icon gold">+</span>
+
+      <span>
+
+        <small>New This Month</small>
+
+        <strong>
+          {{ loaded() ? newManagers() : '—' }}
+        </strong>
+
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- SUCCESS NOTIFICATION -->
+
+  <div
+    class="toast success"
+    role="status"
+    *ngIf="success()">
+
+    ✓ {{ success() }}
+
+  </div>
+
+  <!-- ERROR NOTIFICATION -->
+
+  <div
+    class="toast error"
+    role="alert"
+    *ngIf="error()">
+
+    {{ error() }}
+
+  </div>
+
+  <!-- MANAGER PROFILE / EDITOR -->
+
+  <section
+    id="manager-editor"
+    class="panel"
+    *ngIf="mode()">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <p class="eyebrow">
+          MANAGER ACCOUNT
+        </p>
+
+        <h2>
+          {{
+            mode() === 'CREATE'
+              ? 'Create Manager Account'
+              : mode() === 'EDIT'
+                ? 'Edit Manager Details'
+                : selectedManager()?.fullName
+          }}
+        </h2>
+
+        <p
+          class="muted"
+          *ngIf="selectedManager()">
+
+          Manager ID: #{{ selectedManager()?.id }}
+
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="closeEditor()"
+        [disabled]="saving() || sendingEmail()">
+
+        Close
+
+      </button>
+
+    </div>
+
+    <!-- VIEW MANAGER DETAILS -->
+
+    <ng-container *ngIf="mode() === 'VIEW'">
+
+      <ng-container *ngIf="selectedManager() as manager">
+
+        <div class="profile-grid">
+
+          <div class="detail">
+
+            <small>Full Name</small>
+
+            <strong>
+              {{ manager.fullName }}
+            </strong>
+
+          </div>
+
+          <div class="detail">
+
+            <small>Email Address</small>
+
+            <strong>
+              {{ manager.email }}
+            </strong>
+
+          </div>
+
+          <div class="detail">
+
+            <small>Mobile Number</small>
+
+            <strong>
+              {{ manager.phone || '—' }}
+            </strong>
+
+          </div>
+
+          <div class="detail">
+
+            <small>Account Role</small>
+
+            <strong>
+              {{ manager.role }}
+            </strong>
+
+          </div>
+
+          <div class="detail">
+
+            <small>Registration Date</small>
+
+            <strong>
+              {{
+                manager.createdAt
+                  ? (manager.createdAt | date:'dd MMM yyyy')
+                  : '—'
+              }}
+            </strong>
+
+          </div>
+
+          <div class="detail">
+
+            <small>Account Status</small>
+
+            <span
+              class="status"
+              [class.active]="manager.active"
+              [class.inactive]="!manager.active">
+
+              {{ manager.active ? 'Active' : 'Inactive' }}
+
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- MANAGER ACCOUNT ACTIONS -->
+
+        <div class="actions">
+
+          <button
+            type="button"
+            class="primary"
+            (click)="openEdit()"
+            [disabled]="
+              loading() ||
+              saving() ||
+              sendingEmail() ||
+              !loaded()
+            ">
+
+            Edit manager
+
+          </button>
+
+          <button
+            type="button"
+            [class.danger]="manager.active"
+            [class.secondary]="!manager.active"
+            (click)="toggleStatus(manager)"
+            [disabled]="
+              loading() ||
+              saving() ||
+              sendingEmail() ||
+              !loaded()
+            ">
+
+            {{
+              manager.active
+                ? 'Deactivate account'
+                : 'Activate account'
+            }}
+
+          </button>
+
+          <!-- RESEND APPOINTMENT EMAIL -->
+
+          <button
+            type="button"
+            class="secondary email-button"
+            (click)="resendAppointmentEmail(manager)"
+            [disabled]="
+              loading() ||
+              saving() ||
+              sendingEmail() ||
+              !loaded() ||
+              !manager.active
+            "
+            [attr.aria-busy]="sendingEmail()"
+            [attr.title]="
+              manager.active
+                ? 'Send appointment email to ' + manager.email
+                : 'Activate this manager account before sending an email'
+            ">
+
+            <span aria-hidden="true">✉</span>
+
+            {{
+              sendingEmail()
+                ? 'Sending appointment email...'
+                : 'Resend appointment email'
+            }}
+
+          </button>
+
+        </div>
+
+        <!-- EMAIL SENDING INFORMATION -->
+
+        <div
+          class="notice email-notice"
+          role="status"
+          *ngIf="sendingEmail()">
+
+          <strong>Sending appointment email...</strong>
+
+          Please wait while the appointment notification
+          is being sent to {{ manager.email }}.
+
+        </div>
+
+        <!-- INACTIVE ACCOUNT EMAIL INFORMATION -->
+
+        <div
+          class="notice email-notice"
+          *ngIf="!manager.active">
+
+          Activate this manager account before sending
+          an appointment email.
+
+        </div>
+
+      </ng-container>
+
+    </ng-container>
+
+    <!-- CREATE / EDIT MANAGER FORM -->
+
+    <form
+      *ngIf="mode() === 'CREATE' || mode() === 'EDIT'"
+      #managerForm="ngForm"
+      (ngSubmit)="saveManager()">
+
+      <fieldset [disabled]="saving() || sendingEmail()">
+
+        <!-- CREATE MANAGER INFORMATION -->
+
+        <div
+          class="notice"
+          *ngIf="mode() === 'CREATE'">
+
+          The manager account will be created with
+          the MANAGER role. Use a unique, secure password.
+
+        </div>
+
+        <!-- APPOINTMENT EMAIL INFORMATION -->
+
+        <div
+          class="notice email-notice"
+          *ngIf="mode() === 'CREATE'">
+
+          <strong>✉ Automatic appointment email</strong>
+
+          After creating the account, the manager will
+          receive an appointment notification containing
+          their manager ID, designation, registered email,
+          secure password setup link and Staff Portal
+          login link.
+
+        </div>
+
+        <div class="profile-grid">
+
+          <label>
+
+            Full Name
+
+            <input
+              type="text"
+              name="fullName"
+              placeholder="Enter manager full name"
+              [(ngModel)]="form.fullName"
+              minlength="2"
+              maxlength="100"
+              required>
+
+          </label>
+
+          <label>
+
+            Email Address
+
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter email address"
+              [(ngModel)]="form.email"
+              maxlength="100"
+              email
+              required>
+
+          </label>
+
+          <label>
+
+            Mobile Number
+
+            <input
+              type="tel"
+              name="phone"
+              placeholder="Enter mobile number"
+              [(ngModel)]="form.phone"
+              maxlength="20"
+              required>
+
+          </label>
+
+          <ng-container *ngIf="mode() === 'CREATE'">
+
+            <label>
+
+              Password
+
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                name="password"
+                placeholder="Minimum 8 characters"
+                autocomplete="new-password"
+                [(ngModel)]="form.password"
+                minlength="8"
+                maxlength="72"
+                required>
+
+            </label>
+
+            <label>
+
+              Confirm Password
+
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                name="confirmPassword"
+                placeholder="Re-enter password"
+                autocomplete="new-password"
+                [(ngModel)]="confirmPassword"
+                minlength="8"
+                maxlength="72"
+                required>
+
+            </label>
+
+            <label class="check">
+
+              <input
+                type="checkbox"
+                name="showPassword"
+                [(ngModel)]="showPassword">
+
+              Show passwords
+
+            </label>
+
+          </ng-container>
+
+        </div>
+
+        <!-- FORM SUBMISSION ACTIONS -->
+
+        <div class="actions">
+
+          <button
+            type="submit"
+            class="primary"
+            [disabled]="
+              managerForm.invalid ||
+              saving() ||
+              loading() ||
+              sendingEmail() ||
+              !loaded()
+            ">
+
+            {{
+              saving()
+                ? (
+                    mode() === 'CREATE'
+                      ? 'Creating manager and sending email...'
+                      : 'Saving changes...'
+                  )
+                : mode() === 'CREATE'
+                  ? 'Create manager'
+                  : 'Save changes'
+            }}
+
+          </button>
+
+          <button
+            type="button"
+            class="secondary"
+            (click)="cancelForm()"
+            [disabled]="saving() || sendingEmail()">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+        <!-- CREATION LOADING INFORMATION -->
+
+        <div
+          class="notice email-notice"
+          role="status"
+          *ngIf="saving() && mode() === 'CREATE'">
+
+          Creating manager account and sending
+          appointment email. Please wait.
+
+        </div>
+
+      </fieldset>
+
+    </form>
+
+  </section>
+
+  <!-- MANAGER DIRECTORY -->
+
+  <section class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <p class="eyebrow">
+          MANAGER DIRECTORY
+        </p>
+
+        <h2>Registered Managers</h2>
+
+        <p class="muted">
+          Search, filter and manage restaurant managers.
+        </p>
+
+      </div>
+
+      <span
+        class="count-pill"
+        *ngIf="loaded()">
+
+        {{ filtered().length }}
+        {{ filtered().length === 1 ? 'manager' : 'managers' }}
+
+      </span>
+
+    </div>
+
+    <!-- FILTERS -->
+
+    <div class="filter-grid">
+
+      <label>
+
+        Search
+
+        <input
+          type="search"
+          placeholder="Name, email or mobile number"
+          [ngModel]="query()"
+          (ngModelChange)="changeQuery($event)">
+
+      </label>
+
+      <label>
+
+        Status
+
+        <select
+          [ngModel]="status()"
+          (ngModelChange)="selectStatus($event)">
+
+          <option value="ALL">
+            All managers
+          </option>
+
+          <option value="ACTIVE">
+            Active managers
+          </option>
+
+          <option value="INACTIVE">
+            Inactive managers
+          </option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Sort by
+
+        <select
+          [ngModel]="sort()"
+          (ngModelChange)="changeSort($event)">
+
+          <option value="NAME_ASC">
+            Name A–Z
+          </option>
+
+          <option value="NAME_DESC">
+            Name Z–A
+          </option>
+
+          <option value="NEWEST">
+            Newest first
+          </option>
+
+          <option value="OLDEST">
+            Oldest first
+          </option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Rows
+
+        <select
+          [ngModel]="size()"
+          (ngModelChange)="changeSize($event)">
+
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="15">15</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+
+        </select>
+
+      </label>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="resetFilters()">
+
+          Reset filters
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- LOADING -->
+
+    <div
+      class="empty"
+      *ngIf="loading()">
+
+      Loading managers from database...
+
+    </div>
+
+    <!-- ERROR STATE -->
+
+    <div
+      class="empty"
+      *ngIf="!loading() && !loaded()">
+
+      <p>
+        Manager information could not be loaded.
+      </p>
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="refresh()"
+        [disabled]="saving() || sendingEmail()">
+
+        Try again
+
+      </button>
+
+    </div>
+
+    <!-- EMPTY STATE -->
+
+    <div
+      class="empty"
+      *ngIf="
+        !loading() &&
+        loaded() &&
+        filtered().length === 0
+      ">
+
+      <h3>No managers found</h3>
+
+      <p *ngIf="totalManagers() === 0">
+
+        Create your first manager account
+        using the Add manager button.
+
+      </p>
+
+      <p *ngIf="totalManagers() > 0">
+
+        No managers match your selected filters.
+
+      </p>
+
+      <button
+        type="button"
+        class="primary"
+        *ngIf="totalManagers() === 0"
+        (click)="openCreate()"
+        [disabled]="saving() || sendingEmail()">
+
+        + Add manager
+
+      </button>
+
+    </div>
+
+    <!-- MANAGER TABLE -->
+
+    <div
+      class="table-scroll"
+      *ngIf="
+        !loading() &&
+        loaded() &&
+        filtered().length > 0
+      ">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Manager ID</th>
+            <th>Manager</th>
+            <th>Mobile Number</th>
+            <th>Registered On</th>
+            <th>Status</th>
+            <th>Actions</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="
+              let manager of visibleManagers();
+              trackBy: trackById
+            ">
+
+            <td>
+              #{{ manager.id }}
+            </td>
+
+            <td>
+
+              <div class="customer">
+
+                <span
+                  class="avatar"
+                  aria-hidden="true">
+
+                  {{ initials(manager.fullName) }}
+
+                </span>
+
+                <div>
+
+                  <strong>
+                    {{ manager.fullName }}
+                  </strong>
+
+                  <small>
+                    {{ manager.email }}
+                  </small>
+
+                </div>
+
+              </div>
+
+            </td>
+
+            <td>
+              {{ manager.phone || '—' }}
+            </td>
+
+            <td>
+
+              {{
+                manager.createdAt
+                  ? (manager.createdAt | date:'dd MMM yyyy')
+                  : '—'
+              }}
+
+            </td>
+
+            <td>
+
+              <span
+                class="status"
+                [class.active]="manager.active"
+                [class.inactive]="!manager.active">
+
+                {{ manager.active ? 'Active' : 'Inactive' }}
+
+              </span>
+
+            </td>
+
+            <td>
+
+              <div class="actions">
+
+                <button
+                  type="button"
+                  class="secondary"
+                  (click)="viewManager(manager)"
+                  [disabled]="
+                    saving() ||
+                    sendingEmail()
+                  ">
+
+                  View details →
+
+                </button>
+
+                <button
+                  type="button"
+                  [class.danger]="manager.active"
+                  [class.secondary]="!manager.active"
+                  (click)="toggleStatus(manager)"
+                  [disabled]="
+                    saving() ||
+                    sendingEmail()
+                  ">
+
+                  {{
+                    manager.active
+                      ? 'Deactivate'
+                      : 'Activate'
+                  }}
+
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+
+    <div
+      class="pagination"
+      *ngIf="loaded() && filtered().length > 0">
+
+      <span>
+
+        Showing {{ firstRow() }}
+        – {{ lastRow() }}
+        of {{ filtered().length }}
+
+      </span>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="previousPage()"
+          [disabled]="page() === 0">
+
+          Previous
+
+        </button>
+
+        <span>
+
+          Page {{ page() + 1 }}
+          of {{ pages() }}
+
+        </span>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="nextPage()"
+          [disabled]="page() >= pages() - 1">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</section>

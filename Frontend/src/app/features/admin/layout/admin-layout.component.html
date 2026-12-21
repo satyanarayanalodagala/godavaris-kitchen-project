@@ -1,0 +1,65 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar" [class.open]="mobileOpen">
+    <a class="brand" routerLink="/admin/dashboard">
+      <span class="brand-mark" aria-hidden="true">🍲</span>
+      <strong>Godavari’s<br>Kitchen</strong>
+      <em>Authentic Flavors.<br>Delivered with Love.</em>
+      <span class="ornament">── ◇ ──</span>
+    </a>
+    <nav aria-label="Admin navigation">
+      <a *ngFor="let item of navigation" [routerLink]="['/admin',item.path]"
+        routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page"
+        [title]="item.label"><span class="nav-icon" aria-hidden="true">{{item.icon}}</span>{{item.label}}</a>
+    </nav>
+    <button type="button" class="logout" (click)="logout()">⇥ &nbsp; Logout <span>→</span></button>
+  </aside>
+  <button *ngIf="mobileOpen" class="scrim" type="button" aria-label="Close navigation" (click)="close()"></button>
+  <main class="admin-main">
+    <header class="topbar">
+      <button type="button" class="mobile-menu" (click)="mobileOpen=!mobileOpen"
+        [attr.aria-expanded]="mobileOpen" aria-label="Open navigation">☰</button>
+      <div class="search-wrap">
+        <label class="search"><span aria-hidden="true">⌕</span>
+          <input type="search" placeholder="Search admin modules..." aria-label="Search admin modules"
+            [(ngModel)]="search" (focus)="openSearch()" (ngModelChange)="openSearch()">
+        </label>
+        <div class="popover search-popover" *ngIf="popup==='search' && search.trim()">
+          <strong>Modules</strong>
+          <a *ngFor="let m of matches" [routerLink]="['/admin',m.path]" (click)="close()">{{m.label}} →</a>
+          <p *ngIf="!matches.length">No matching modules.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="pop-wrap">
+          <button type="button" class="bell" aria-label="Operational alerts" [attr.aria-expanded]="popup==='alerts'" (click)="toggle('alerts')">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span *ngIf="alertCount !== null && alertCount > 0" class="badge">{{alertCount}}</span>
+          </button>
+          <div class="popover" *ngIf="popup==='alerts'">
+            <strong>Operational alerts</strong>
+            <ng-container *ngIf="api.snapshot() as s; else noAlerts">
+              <a routerLink="/admin/orders" (click)="close()">{{s.pendingOrders}} new orders awaiting confirmation</a>
+              <a routerLink="/admin/reservations-tables" (click)="close()">{{s.pendingReservations}} upcoming pending reservations</a>
+              <small>Counts from the last dashboard refresh, not unread messages.</small>
+            </ng-container>
+            <ng-template #noAlerts><p>Open Dashboard to load current alerts.</p></ng-template>
+          </div>
+        </div>
+        <div class="pop-wrap">
+          <button type="button" class="profile" (click)="toggle('profile')" [attr.aria-expanded]="popup==='profile'">
+            <span class="avatar">{{name.charAt(0).toUpperCase()}}</span>
+            <span class="profile-copy"><small>Administrator</small><strong>{{name}}</strong></span><span>⌄</span>
+          </button>
+          <div class="popover" *ngIf="popup==='profile'">
+            <strong>{{name}}</strong><small>{{api.profile()?.email || 'Admin account'}}</small>
+            <button *ngIf="profileError()" (click)="loadProfile()">Retry profile</button>
+            <a routerLink="/admin/settings" (click)="close()">Account settings →</a>
+            <button type="button" (click)="logout()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="outlet"><router-outlet></router-outlet></div>
+    <footer><strong>Godavari’s Kitchen</strong> · Authentic Flavors. Delivered with Love.</footer>
+  </main>
+</div>

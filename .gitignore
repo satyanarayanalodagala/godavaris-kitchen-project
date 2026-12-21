@@ -1,0 +1,32 @@
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Spring Boot
+target/
+uploads/
+
+# Sensitive configuration
+.env
+.env.*
+*.env
+!.env.example
+
+# IDE files
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Private Postman API collection
+backend/postman/

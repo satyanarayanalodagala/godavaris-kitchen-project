@@ -1,0 +1,13 @@
+target/
+.git/
+.gitignore
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+postman/
+uploads/
+*.log
+.env*

@@ -1,0 +1,469 @@
+<div class="payment-invoice-container">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">GODAVARI'S KITCHEN</span>
+      <h2>{{ view === 'payments' ? 'Payments' : 'My Invoices' }}</h2>
+      <p *ngIf="view === 'payments'">
+        Manage your transactions and payment receipts.
+      </p>
+      <p *ngIf="view === 'invoices'">
+        View your invoices and billing information.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      (click)="refreshCurrentView()"
+      [disabled]="loading()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <!-- ALERT MESSAGES -->
+
+  <div class="alert alert-error" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage()">
+    {{ successMessage() }}
+  </div>
+
+  <div class="alert alert-info" *ngIf="verificationMessage()">
+    {{ verificationMessage() }}
+  </div>
+
+  <!-- LOADING -->
+
+  <div class="loading-state" *ngIf="loading()">
+    <div class="spinner"></div>
+    <p>Loading your information...</p>
+  </div>
+
+  <!-- PAYMENTS VIEW -->
+
+  <ng-container *ngIf="view === 'payments' && !loading()">
+
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <span>Total Transactions</span>
+        <h3>{{ payments().length }}</h3>
+      </div>
+
+      <div class="summary-card">
+        <span>Successful Payments</span>
+        <h3>{{ successfulPaymentsCount }}</h3>
+      </div>
+
+      <div class="summary-card">
+        <span>Failed Payments</span>
+        <h3>{{ failedPaymentsCount }}</h3>
+      </div>
+
+      <div class="summary-card">
+        <span>Pending Balance</span>
+        <h3>₹{{ formatAmount(totalPendingBalance) }}</h3>
+      </div>
+
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+
+    <section class="content-card">
+      <div class="card-heading">
+        <div>
+          <h3>Payment History</h3>
+          <p>Your previous payment transactions.</p>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="payments().length === 0">
+        <h3>No payment history found</h3>
+        <p>Your payment transactions will appear here.</p>
+      </div>
+
+      <div class="table-wrapper" *ngIf="payments().length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Transaction</th>
+              <th>Order</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Paid</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let payment of payments()">
+              <td>
+                <strong>
+                  {{ payment.internalTransactionRef || payment.id }}
+                </strong>
+                <small>{{ payment.invoiceNumber || 'No invoice number' }}</small>
+              </td>
+
+              <td>
+                #{{ payment.referenceOrderId || '—' }}
+                <small>{{ payment.orderType || '—' }}</small>
+              </td>
+
+              <td>{{ toDate(payment.createdAt) | date:'mediumDate' }}</td>
+
+              <td>₹{{ formatAmount(payment.totalOrderAmount) }}</td>
+
+              <td>₹{{ formatAmount(payment.amountPaid) }}</td>
+
+              <td>₹{{ formatAmount(payment.balanceDue) }}</td>
+
+              <td>
+                <span [class]="statusClass(payment.status)">
+                  {{ displayStatus(payment.status) }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="loadPaymentDetails(payment.id)">
+                    Details
+                  </button>
+
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="checkPaymentStatus(payment.id)">
+                    Status
+                  </button>
+
+                  <button
+                    type="button"
+                    class="text-button"
+                    *ngIf="isFullyPaid(payment)"
+                    [disabled]="actionLoading()"
+                    (click)="downloadInvoice(payment.id)">
+                    Invoice PDF
+                  </button>
+
+                  <button
+                    type="button"
+                    class="text-button"
+                    *ngIf="(payment.amountPaid || 0) > 0"
+                    [disabled]="actionLoading()"
+                    (click)="downloadReceipt(payment.id)">
+                    Receipt PDF
+                  </button>
+
+                  <button
+                    type="button"
+                    class="text-button"
+                    *ngIf="isFullyPaid(payment)"
+                    [disabled]="actionLoading()"
+                    (click)="sendInvoiceEmail(payment.id)">
+                    Email Invoice
+                  </button>
+
+                  <button
+                    type="button"
+                    class="text-button"
+                    *ngIf="(payment.amountPaid || 0) > 0"
+                    [disabled]="actionLoading()"
+                    (click)="sendWhatsAppConfirmation(payment.id)">
+                    WhatsApp
+                  </button>
+
+                  <button
+                    type="button"
+                    class="text-button"
+                    *ngIf="(payment.status || '').toUpperCase() === 'FAILED' &amp;&amp; payment.orderType !== 'DINE_IN_TABLE' &amp;&amp; payment.orderType !== 'CHECKOUT_ORDER' &amp;&amp; (payment.balanceDue || 0) > 0"
+                    (click)="retryPayment(payment.id)"
+                    [disabled]="actionLoading() || paymentSubmitting()">
+                    {{ paymentSubmitting() ? 'Processing...' : 'Retry' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Retry is available only for eligible regular-order failures.
+         Dining payments must always start from the saved dining order. -->
+    <section class="content-card" *ngIf="hasRetryablePayment">
+      <h3>Retry Payment Method</h3>
+      <p>Choose the payment method for an eligible failed transaction.</p>
+      <select [(ngModel)]="retryPaymentMode">
+        <option *ngFor="let mode of paymentModes" [ngValue]="mode">{{ mode }}</option>
+      </select>
+    </section>
+
+  </ng-container>
+
+  <!-- INVOICES VIEW -->
+
+  <ng-container *ngIf="view === 'invoices' && !loading()">
+
+    <section class="content-card">
+      <div class="card-heading">
+        <div>
+          <h3>Paid Order Invoices</h3>
+          <p>Invoices and receipts for fully settled orders appear automatically.</p>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="paidInvoices.length === 0">
+        <h3>{{ invoiceLoadIncomplete() ? 'Unable to verify all invoices' : 'No paid invoices found' }}</h3>
+        <p>Fully paid orders with a recorded invoice will appear here.</p>
+      </div>
+      <div class="table-wrapper" *ngIf="paidInvoices.length">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice Number</th><th>Order</th><th>Paid at</th>
+              <th>Subtotal</th><th>Tax</th><th>Total Paid</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of paidInvoices">
+              <td><strong>{{ payment.invoiceNumber }}</strong><small>{{ payment.internalTransactionRef }}</small></td>
+              <td>#{{ payment.referenceOrderId || '—' }}<small>{{ (payment.orderType || '').replaceAll('_', ' ') }}</small></td>
+              <td>{{ toDate(payment.paidAt || payment.updatedAt || payment.createdAt) | date:'dd MMM yyyy, hh:mm a' }}</td>
+              <td>₹{{ formatAmount(payment.taxableAmount) }}</td>
+              <td>₹{{ formatAmount(invoiceTax(payment)) }}</td>
+              <td>₹{{ formatAmount(payment.amountPaid) }}</td>
+              <td><span class="status-success">PAID</span></td>
+              <td>
+                <div class="action-buttons">
+                  <button type="button" class="text-button" (click)="loadPaymentDetails(payment.id)" [disabled]="actionLoading()">Details</button>
+                  <button type="button" class="text-button" (click)="downloadInvoice(payment.id)" [disabled]="actionLoading()">Invoice PDF</button>
+                  <button type="button" class="text-button" (click)="downloadReceipt(payment.id)" [disabled]="actionLoading()">Receipt PDF</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-card" *ngIf="invoices().length > 0">
+      <div class="card-heading">
+        <div>
+          <h3>Other Invoice Records</h3>
+          <p>Review your billing records.</p>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="invoices().length === 0">
+        <h3>No invoices found</h3>
+        <p>Your available invoices will appear here.</p>
+      </div>
+
+      <div class="table-wrapper" *ngIf="invoices().length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice Number</th>
+              <th>Order ID</th>
+              <th>Invoice Date</th>
+              <th>Subtotal</th>
+              <th>Tax</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let invoice of invoices()">
+              <td>{{ invoice.invoiceNumber || invoice.id }}</td>
+              <td>#{{ invoice.orderId || '—' }}</td>
+              <td>
+                {{ toDate(invoice.invoiceDate || invoice.createdAt) | date:'mediumDate' }}
+              </td>
+              <td>₹{{ formatAmount(invoice.subtotal) }}</td>
+              <td>₹{{ formatAmount(invoice.taxAmount) }}</td>
+              <td>₹{{ formatAmount(invoice.totalAmount) }}</td>
+              <td>
+                <span [class]="statusClass(invoice.status)">
+                  {{ invoice.status || 'GENERATED' }}
+                </span>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="text-button"
+                  (click)="loadInvoiceDetails(invoice.id)">
+                  View Details
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-card" *ngIf="invoiceEligibleCustomerOrders.length">
+      <h3>Request a Delivery Order Invoice</h3>
+      <p>Select a delivered regular order that does not have an invoice yet.</p>
+      <div class="inline-form">
+        <select [(ngModel)]="invoiceOrderId" [disabled]="invoiceLoadIncomplete()">
+          <option [ngValue]="null">Choose a delivered order</option>
+          <option *ngFor="let order of invoiceEligibleCustomerOrders" [ngValue]="order.id">
+            #{{ getOrderDisplayNumber(order) }} — ₹{{ formatAmount(getOrderAmount(order)) }}
+          </option>
+        </select>
+        <button type="button" class="primary-button" (click)="createInvoice()"
+          [disabled]="!invoiceOrderId || actionLoading() || invoiceLoadIncomplete()">Create Invoice</button>
+      </div>
+    </section>
+
+    <!-- INVOICE DETAILS -->
+
+    <section id="invoice-details-section" class="content-card details-card" *ngIf="selectedInvoice()">
+      <div class="card-heading">
+        <h3>Invoice Details</h3>
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeInvoiceDetails()">
+          ✕
+        </button>
+      </div>
+
+      <p><strong>Invoice:</strong>
+        {{ selectedInvoice()?.invoiceNumber || selectedInvoice()?.id }}
+      </p>
+      <p><strong>Order:</strong> {{ selectedInvoice()?.orderId }}</p>
+      <p><strong>Subtotal:</strong>
+        ₹{{ formatAmount(selectedInvoice()?.subtotal) }}
+      </p>
+      <p><strong>Tax:</strong>
+        ₹{{ formatAmount(selectedInvoice()?.taxAmount) }}
+      </p>
+      <p><strong>Discount:</strong>
+        ₹{{ formatAmount(selectedInvoice()?.discountAmount) }}
+      </p>
+      <p><strong>Total:</strong>
+        ₹{{ formatAmount(selectedInvoice()?.totalAmount) }}
+      </p>
+      <p><strong>Status:</strong> {{ selectedInvoice()?.status }}</p>
+
+      <p class="notice">
+        The current backend exposes invoice PDF download by payment ID,
+        not by invoice ID. Use the related payment transaction to download
+        an invoice PDF.
+      </p>
+    </section>
+
+  </ng-container>
+
+  <!-- PAYMENT DETAILS -->
+
+  <section id="payment-details-section" class="content-card details-card" *ngIf="selectedPayment()">
+    <div class="card-heading">
+      <h3>Payment Details</h3>
+      <button
+        type="button"
+        class="close-button"
+        (click)="closePaymentDetails()">
+        ✕
+      </button>
+    </div>
+
+    <p><strong>Transaction:</strong>
+      {{ selectedPayment()?.internalTransactionRef || selectedPayment()?.id }}
+    </p>
+    <p><strong>Invoice:</strong> {{ selectedPayment()?.invoiceNumber || '—' }}</p>
+    <p><strong>Receipt:</strong> {{ selectedPayment()?.receiptNumber || '—' }}</p>
+    <p><strong>Order ID:</strong> {{ selectedPayment()?.referenceOrderId || '—' }}</p>
+    <p><strong>Initial Payment Method:</strong> {{ selectedPayment()?.paymentMode || '—' }}</p>
+    <p><strong>Status:</strong> {{ selectedPayment()?.status || '—' }}</p>
+    <p><strong>Total:</strong>
+      ₹{{ formatAmount(selectedPayment()?.totalOrderAmount) }}
+    </p>
+    <p><strong>Paid:</strong>
+      ₹{{ formatAmount(selectedPayment()?.amountPaid) }}
+    </p>
+    <p><strong>Balance:</strong>
+      ₹{{ formatAmount(selectedPayment()?.balanceDue) }}
+    </p>
+    <p><strong>Signature Verified:</strong>
+      {{ selectedPayment()?.signatureVerified ? 'Yes' : 'No' }}
+    </p>
+    <p><strong>Failure Reason:</strong>
+      {{ selectedPayment()?.failureReason || '—' }}
+    </p>
+
+    <h4>Installments</h4>
+    <div *ngIf="!selectedPayment()?.installments?.length">
+      No installment details available.
+    </div>
+    <div
+      class="transaction-row"
+      *ngFor="let installment of selectedPayment()?.installments">
+      <span>Installment {{ installment.installmentNumber ?? '—' }}</span>
+      <span>{{ installment.paymentMode === 'RAZORPAY_UPI' ? 'Razorpay UPI' : installment.paymentMode === 'CASH_ON_DELIVERY' ? 'Cash on Delivery' : installment.paymentMode === 'CASH' ? 'Cash' : (installment.paymentMode || 'Not recorded').replaceAll('_', ' ') }}</span>
+      <strong>
+        ₹{{ formatAmount(installment.installmentAmount ?? installment.amount) }}
+      </strong>
+      <span>{{ installment.status || '—' }}</span>
+      <span>{{ (toDate(installment.paidAt || installment.paymentDate) | date:'dd MMM yyyy, hh:mm a') || '—' }}</span>
+    </div>
+
+    <h4>Refunds</h4>
+    <div *ngIf="!selectedPayment()?.refunds?.length">
+      No refund details available.
+    </div>
+    <div
+      class="transaction-row"
+      *ngFor="let refund of selectedPayment()?.refunds">
+      <strong>₹{{ formatAmount(refund.amount) }}</strong>
+      <span>{{ refund.status || '—' }}</span>
+    </div>
+  </section>
+
+  <!-- PAYMENT STATUS DETAILS -->
+
+  <section id="payment-status-section" class="content-card details-card" *ngIf="selectedStatus()">
+    <div class="card-heading">
+      <h3>Payment Status</h3>
+      <button
+        type="button"
+        class="close-button"
+        (click)="closeStatusDetails()">
+        ✕
+      </button>
+    </div>
+
+    <p><strong>Status:</strong> {{ selectedStatus()?.status }}</p>
+    <p><strong>Summary:</strong> {{ selectedStatus()?.statusSummary || '—' }}</p>
+    <p><strong>Total:</strong>
+      ₹{{ formatAmount(selectedStatus()?.totalOrderAmount) }}
+    </p>
+    <p><strong>Paid:</strong>
+      ₹{{ formatAmount(selectedStatus()?.amountPaid) }}
+    </p>
+    <p><strong>Balance:</strong>
+      ₹{{ formatAmount(selectedStatus()?.balanceDue) }}
+    </p>
+    <p><strong>Signature Verified:</strong>
+      {{ selectedStatus()?.signatureVerified ? 'Yes' : 'No' }}
+    </p>
+    <p><strong>Failure:</strong>
+      {{ selectedStatus()?.failureReason || '—' }}
+    </p>
+  </section>
+
+  <!-- WHATSAPP NUMBER OVERRIDE -->
+
+  
+
+</div>

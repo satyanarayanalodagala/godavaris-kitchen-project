@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: godavaris-kitchen-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /actuator/health
+
+    envVars:
+      - key: DB_URL
+        sync: false
+
+      - key: DB_USERNAME
+        sync: false
+
+      - key: DB_PASSWORD
+        sync: false
+
+      - key: DB_MAX_POOL_SIZE
+        value: "5"
+
+      - key: DB_MIN_IDLE
+        value: "1"
+
+      - key: JPA_DDL_AUTO
+        value: update
+
+      - key: JWT_SECRET
+        generateValue: true
+
+      - key: ADMIN_PASSWORD
+        sync: false
+
+      - key: MAIL_PASSWORD
+        sync: false
+
+      - key: EMAIL_ENABLED
+        value: "true"
+
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://godavaris-kitchen.vercel.app,http://localhost:4200
+
+      - key: VERIFICATION_URL
+        value: https://godavaris-kitchen-backend.onrender.com/api/customer/verify-email
+
+      - key: PASSWORD_RESET_URL
+        value: https://godavaris-kitchen.vercel.app/reset-password
+
+      - key: STAFF_LOGIN_URL
+        value: https://godavaris-kitchen.vercel.app/portal/login

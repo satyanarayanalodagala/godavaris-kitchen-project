@@ -1,0 +1,993 @@
+<div class="gk-auth-shell">
+
+  <!-- =========================================
+       LEFT FOOD SHOWCASE
+  ========================================== -->
+
+  <section class="gk-left-panel">
+
+    <div class="gk-left-overlay"></div>
+
+    <div class="gk-left-content">
+
+      <!-- BRANDING + TAGLINE -->
+
+      <div class="gk-brand-group">
+
+        <div
+          class="gk-brand-block"
+          aria-label="Godavari's Kitchen"
+        >
+
+          <div class="gk-brand-emblem">
+
+            <svg
+              viewBox="0 0 48 48"
+              width="28"
+              height="28"
+              fill="none"
+              aria-hidden="true"
+            >
+
+              <path
+                d="M18 11C18 8.8 20.5 7.5 20.5 5.2M25 11C25 8.8 27.5 7.5 27.5 5.2"
+                stroke="#f59e0b"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+
+              <path
+                d="M10 23H38C38 31.8 31.5 37 24 37C16.5 37 10 31.8 10 23Z"
+                fill="#ffffff"
+                stroke="#14361d"
+                stroke-width="2.2"
+              />
+
+              <path
+                d="M13 22C16 17 21 15.5 25 17.5C29 19.5 32 18.5 35 22"
+                fill="#2e7d32"
+              />
+
+            </svg>
+
+          </div>
+
+          <div class="gk-brand-text">
+
+            <div class="gk-brand-name">
+              Godavari's
+            </div>
+
+            <div class="gk-brand-sub">
+              — KITCHEN —
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- RESTAURANT TAGLINE -->
+
+        <p class="gk-brand-tagline">
+          Authentic Flavors. Delivered with Love.
+        </p>
+
+      </div>
+
+      <!-- LEFT FOOTER -->
+
+      <div class="gk-left-footer">
+
+        <a
+          routerLink="/home"
+          class="gk-home-link"
+        >
+          ← Back to Home
+        </a>
+
+        <button
+          *ngIf="auth.isAuthenticated()"
+          type="button"
+          class="gk-home-link"
+          (click)="auth.logout()"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================================
+       RIGHT AUTHENTICATION PANEL
+  ========================================== -->
+
+  <section class="gk-right-panel">
+
+    <div class="gk-auth-card">
+
+      <!-- STATUS MESSAGES -->
+
+      <div
+        *ngIf="statusMsg()"
+        class="gk-msg success"
+      >
+        {{ statusMsg() }}
+      </div>
+
+      <div
+        *ngIf="errorMsg()"
+        class="gk-msg error"
+      >
+        {{ errorMsg() }}
+      </div>
+
+
+      <!-- =====================================
+           CUSTOMER LOGIN
+      ====================================== -->
+
+      <form
+        *ngIf="mode === 'customer-login'"
+        (ngSubmit)="submitCustomerLogin()"
+        class="gk-form"
+      >
+
+        <div class="gk-card-header">
+
+          <div class="gk-chef-badge">
+            👨‍🍳
+          </div>
+
+          <h2>Sign In</h2>
+
+          <p>
+            Welcome back! Sign in to your Godavari's Kitchen
+            customer account.
+          </p>
+
+        </div>
+
+
+        <!-- EMAIL -->
+
+        <div class="gk-field">
+
+          <label for="loginEmail">
+            Email Address
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">✉</span>
+
+            <input
+              id="loginEmail"
+              type="email"
+              [(ngModel)]="loginForm.email"
+              name="cEmail"
+              required
+              email
+              autocomplete="email"
+              placeholder="Enter your email"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- PASSWORD -->
+
+        <div class="gk-field">
+
+          <label for="loginPassword">
+            Password
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">🔒</span>
+
+            <input
+              id="loginPassword"
+              [type]="showLoginPassword() ? 'text' : 'password'"
+              [(ngModel)]="loginForm.password"
+              name="cPass"
+              required
+              autocomplete="current-password"
+              placeholder="Enter your password"
+            />
+
+            <button
+              type="button"
+              class="gk-eye-btn"
+              (click)="showLoginPassword.set(!showLoginPassword())"
+              aria-label="Toggle password visibility"
+            >
+              {{ showLoginPassword() ? '🙈' : '👁' }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- REMEMBER ME + FORGOT PASSWORD -->
+
+        <div class="gk-options-row">
+
+          <label class="gk-check">
+
+            <input
+              type="checkbox"
+              [(ngModel)]="loginForm.rememberMe"
+              name="cRem"
+            />
+
+            <span>Remember me</span>
+
+          </label>
+
+          <button
+            type="button"
+            class="gk-text-link"
+            (click)="openForgotWithEmail(loginForm.email)"
+          >
+            Forgot password?
+          </button>
+
+        </div>
+
+
+        <!-- SIGN IN BUTTON -->
+
+        <button
+          type="submit"
+          class="gk-submit-btn"
+          [disabled]="loading()"
+        >
+
+          <span>→</span>
+
+          <span>
+            {{ loading() ? 'Signing In...' : 'Sign In' }}
+          </span>
+
+        </button>
+
+
+        <!-- DIVIDER -->
+
+        <div class="gk-or">
+          <span>OR</span>
+        </div>
+
+
+        <!-- GOOGLE SIGN IN -->
+
+        <button
+          type="button"
+          class="gk-google-btn"
+          (click)="signInWithGoogle()"
+        >
+
+          <span class="gk-g-icon">G</span>
+
+          <span>Sign in with Google</span>
+
+        </button>
+
+
+        <!-- CREATE ACCOUNT -->
+
+        <p class="gk-footer-switch">
+
+          Don't have an account?
+
+          <button
+            type="button"
+            class="gk-text-link bold"
+            (click)="goToRegister()"
+          >
+            Create Account
+          </button>
+
+        </p>
+
+
+        <!-- STAFF PORTAL -->
+
+        <div class="gk-staff-link">
+
+          <span>Are you restaurant staff?</span>
+
+          <button
+            type="button"
+            class="gk-text-link bold"
+            (click)="goToPortalLogin()"
+          >
+            Staff Portal Login
+          </button>
+
+        </div>
+
+      </form>
+
+
+      <!-- =====================================
+           CUSTOMER REGISTRATION
+      ====================================== -->
+
+      <form
+        *ngIf="mode === 'register'"
+        (ngSubmit)="submitRegister()"
+        class="gk-form"
+      >
+
+        <div class="gk-card-header">
+
+          <div class="gk-chef-badge">
+            👨‍🍳
+          </div>
+
+          <h2>Create Account</h2>
+
+          <p>
+            Join Godavari's Kitchen and start your delicious journey.
+          </p>
+
+        </div>
+
+
+        <!-- FIRST NAME -->
+
+        <div class="gk-field">
+
+          <label for="regFirstName">
+            First Name
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">👤</span>
+
+            <input
+              id="regFirstName"
+              type="text"
+              [(ngModel)]="regForm.firstName"
+              name="firstName"
+              required
+              maxlength="50"
+              autocomplete="given-name"
+              placeholder="Enter first name"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- LAST NAME -->
+
+        <div class="gk-field">
+
+          <label for="regLastName">
+            Last Name
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">👤</span>
+
+            <input
+              id="regLastName"
+              type="text"
+              [(ngModel)]="regForm.lastName"
+              name="lastName"
+              required
+              maxlength="50"
+              autocomplete="family-name"
+              placeholder="Enter last name"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- EMAIL -->
+
+        <div class="gk-field">
+
+          <label for="regEmail">
+            Email Address
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">✉</span>
+
+            <input
+              id="regEmail"
+              type="email"
+              [(ngModel)]="regForm.email"
+              name="email"
+              required
+              maxlength="100"
+              email
+              autocomplete="email"
+              placeholder="Enter email address"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- MOBILE NUMBER -->
+
+        <div class="gk-field">
+
+          <label for="regPhone">
+            Mobile Number
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">📞</span>
+
+            <input
+              id="regPhone"
+              type="tel"
+              [(ngModel)]="regForm.mobileNumber"
+              name="mobileNumber"
+              required
+              pattern="[6-9][0-9]{9}"
+              maxlength="10"
+              autocomplete="tel"
+              placeholder="Enter 10-digit mobile number"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- PASSWORD -->
+
+        <div class="gk-field">
+
+          <label for="regPassword">
+            Password
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">🔒</span>
+
+            <input
+              id="regPassword"
+              [type]="showRegPassword() ? 'text' : 'password'"
+              [(ngModel)]="regForm.password"
+              name="password"
+              required
+              minlength="8"
+              maxlength="100"
+              autocomplete="new-password"
+              placeholder="Minimum 8 characters"
+            />
+
+            <button
+              type="button"
+              class="gk-eye-btn"
+              (click)="showRegPassword.set(!showRegPassword())"
+              aria-label="Toggle password visibility"
+            >
+              {{ showRegPassword() ? '🙈' : '👁' }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- CONFIRM PASSWORD -->
+
+        <div class="gk-field">
+
+          <label for="regConfirmPassword">
+            Confirm Password
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">🔒</span>
+
+            <input
+              id="regConfirmPassword"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              [(ngModel)]="confirmPassword"
+              name="confirmPassword"
+              required
+              minlength="8"
+              maxlength="100"
+              autocomplete="new-password"
+              placeholder="Re-enter your password"
+            />
+
+            <button
+              type="button"
+              class="gk-eye-btn"
+              (click)="showConfirmPassword.set(!showConfirmPassword())"
+              aria-label="Toggle confirm password visibility"
+            >
+              {{ showConfirmPassword() ? '🙈' : '👁' }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- REGISTER BUTTON -->
+
+        <button
+          type="submit"
+          class="gk-submit-btn"
+          [disabled]="loading()"
+        >
+          {{ loading() ? 'Creating Account...' : 'Create Account' }}
+        </button>
+
+
+        <!-- BACK TO LOGIN -->
+
+        <p class="gk-footer-switch">
+
+          Already have an account?
+
+          <button
+            type="button"
+            class="gk-text-link bold"
+            (click)="goToLogin()"
+          >
+            Sign In
+          </button>
+
+        </p>
+
+      </form>
+
+
+      <!-- =====================================
+           STAFF PORTAL LOGIN
+      ====================================== -->
+
+      <form
+        *ngIf="mode === 'portal-login'"
+        (ngSubmit)="submitPortalLogin()"
+        class="gk-form"
+      >
+
+        <div class="gk-card-header">
+
+          <div class="gk-chef-badge">
+            🏢
+          </div>
+
+          <h2>Staff Portal</h2>
+
+          <p>
+            Secure sign-in for Admin, Restaurant Manager
+            and Delivery Partner.
+          </p>
+
+        </div>
+
+
+        <!-- STAFF EMAIL -->
+
+        <div class="gk-field">
+
+          <label for="portalEmail">
+            Staff Email Address
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">✉</span>
+
+            <input
+              id="portalEmail"
+              type="email"
+              [(ngModel)]="portalForm.email"
+              name="pEmail"
+              required
+              email
+              autocomplete="username"
+              placeholder="Enter staff email"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- STAFF PASSWORD -->
+
+        <div class="gk-field">
+
+          <label for="portalPassword">
+            Password
+          </label>
+
+          <div class="gk-input-box">
+
+            <span class="gk-icon">🔒</span>
+
+            <input
+              id="portalPassword"
+              [type]="showPortalPassword() ? 'text' : 'password'"
+              [(ngModel)]="portalForm.password"
+              name="pPass"
+              required
+              autocomplete="current-password"
+              placeholder="Enter password"
+            />
+
+            <button
+              type="button"
+              class="gk-eye-btn"
+              (click)="showPortalPassword.set(!showPortalPassword())"
+              aria-label="Toggle password visibility"
+            >
+              {{ showPortalPassword() ? '🙈' : '👁' }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- REMEMBER ME + FORGOT PASSWORD -->
+
+        <div class="gk-options-row">
+          <label class="gk-check">
+            <input
+              type="checkbox"
+              [(ngModel)]="portalForm.rememberMe"
+              name="pRem"
+            />
+            <span>Remember me</span>
+          </label>
+
+          <button
+            type="button"
+            class="gk-text-link"
+            [disabled]="loading()"
+            (click)="openForgotWithEmail(portalForm.email)"
+          >
+            Forgot password?
+          </button>
+        </div>
+
+
+        <!-- PORTAL LOGIN BUTTON -->
+
+        <button
+          type="submit"
+          class="gk-submit-btn"
+          [disabled]="loading()"
+        >
+          {{ loading() ? 'Verifying...' : 'Continue to Portal' }}
+        </button>
+
+
+        <!-- CUSTOMER LOGIN LINK -->
+
+        <p class="gk-footer-switch">
+
+          Customer?
+
+          <button
+            type="button"
+            class="gk-text-link bold"
+            (click)="goToLogin()"
+          >
+            Customer Login
+          </button>
+
+        </p>
+
+      </form>
+
+
+      <!-- =====================================
+           EMAIL VERIFICATION
+      ====================================== -->
+
+      <div
+        *ngIf="mode === 'verify'"
+        class="gk-form"
+      >
+
+        <div class="gk-card-header">
+
+          <div class="gk-chef-badge">
+            ✉️
+          </div>
+
+          <h2>Verify Email</h2>
+
+          <p>
+            Enter the verification token sent to your email.
+          </p>
+
+        </div>
+
+
+        <!-- VERIFICATION TOKEN -->
+
+        <div class="gk-field">
+
+          <label for="verifyToken">
+            Verification Token
+          </label>
+
+          <div class="gk-input-box">
+
+            <input
+              id="verifyToken"
+              type="text"
+              [(ngModel)]="verifyForm.token"
+              name="vToken"
+              required
+              placeholder="Verification Token"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- VERIFY BUTTON -->
+
+        <button
+          type="button"
+          class="gk-submit-btn"
+          [disabled]="loading()"
+          (click)="submitVerify()"
+        >
+          {{ loading() ? 'Verifying...' : 'Verify Email' }}
+        </button>
+
+
+        <!-- BACK TO LOGIN -->
+
+        <p class="gk-footer-switch">
+
+          <button
+            type="button"
+            class="gk-text-link bold"
+            (click)="goToLogin()"
+          >
+            Back to Sign In
+          </button>
+
+        </p>
+
+      </div>
+
+
+      <!-- =====================================
+           PASSWORD RECOVERY
+      ====================================== -->
+
+      <div
+        *ngIf="mode === 'recovery'"
+        class="gk-form"
+      >
+
+        <div class="gk-card-header">
+
+          <div class="gk-chef-badge">
+            🔐
+          </div>
+
+          <h2>Password Recovery</h2>
+
+          <p>
+            Recover access to your registered account.
+          </p>
+
+        </div>
+
+
+        <!-- REGISTERED EMAIL -->
+
+        <div class="gk-field">
+
+          <label for="forgotEmail">
+            Registered Email Address
+          </label>
+
+          <div class="gk-input-box">
+
+            <input
+              id="forgotEmail"
+              type="email"
+              [(ngModel)]="forgotEmail"
+              name="fEmail"
+              required
+              email
+              placeholder="Enter account email"
+            />
+
+          </div>
+
+          <button
+            type="button"
+            class="gk-submit-btn"
+            [disabled]="loading()"
+            (click)="submitForgot()"
+          >
+            {{ loading() ? 'Sending...' : 'Send Reset Instructions' }}
+          </button>
+
+        </div>
+
+
+        <!-- RESET TOKEN -->
+
+        <div class="gk-field">
+
+          <label for="resetToken">
+            Reset Token
+          </label>
+
+          <div class="gk-input-box">
+
+            <input
+              id="resetToken"
+              type="text"
+              [(ngModel)]="resetForm.token"
+              name="rstToken"
+              placeholder="Reset token"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- =====================================
+             NEW PASSWORD WITH SHOW/HIDE BUTTON
+        ====================================== -->
+
+        <div class="gk-field">
+
+          <label for="resetPassword">
+            New Password
+          </label>
+
+          <div class="gk-input-box">
+
+            <input
+              id="resetPassword"
+              [type]="showResetPassword() ? 'text' : 'password'"
+              [(ngModel)]="resetForm.newPassword"
+              name="rstPass"
+              required
+              minlength="8"
+              maxlength="100"
+              autocomplete="new-password"
+              placeholder="Enter new password"
+            />
+
+            <!-- SHOW / HIDE NEW PASSWORD -->
+
+            <button
+              type="button"
+              class="gk-eye-btn"
+              (click)="showResetPassword.set(!showResetPassword())"
+              [attr.aria-label]="showResetPassword() ? 'Hide new password' : 'Show new password'"
+              [attr.title]="showResetPassword() ? 'Hide password' : 'Show password'"
+              aria-controls="resetPassword"
+            >
+              {{ showResetPassword() ? '🙈' : '👁' }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- =====================================
+             CONFIRM PASSWORD WITH SHOW/HIDE BUTTON
+        ====================================== -->
+
+        <div class="gk-field">
+
+          <label for="resetConfirmPassword">
+            Confirm New Password
+          </label>
+
+          <div class="gk-input-box">
+
+            <input
+              id="resetConfirmPassword"
+              [type]="showResetConfirmPassword() ? 'text' : 'password'"
+              [(ngModel)]="resetForm.confirmPassword"
+              name="rstConfirmPass"
+              required
+              minlength="8"
+              maxlength="100"
+              autocomplete="new-password"
+              placeholder="Re-enter new password"
+            />
+
+            <!-- SHOW / HIDE CONFIRM PASSWORD -->
+
+            <button
+              type="button"
+              class="gk-eye-btn"
+              (click)="showResetConfirmPassword.set(!showResetConfirmPassword())"
+              [attr.aria-label]="showResetConfirmPassword() ? 'Hide confirm password' : 'Show confirm password'"
+              [attr.title]="showResetConfirmPassword() ? 'Hide password' : 'Show password'"
+              aria-controls="resetConfirmPassword"
+            >
+              {{ showResetConfirmPassword() ? '🙈' : '👁' }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- RESET BUTTON -->
+
+        <button
+          type="button"
+          class="gk-submit-btn"
+          [disabled]="loading()"
+          (click)="submitReset()"
+        >
+          {{ loading() ? 'Resetting...' : 'Reset Password' }}
+        </button>
+
+
+        <!-- BACK TO LOGIN -->
+
+        <p class="gk-footer-switch">
+
+          <button
+            type="button"
+            class="gk-text-link bold"
+            (click)="goToLogin()"
+          >
+            Back to Customer Sign In
+          </button>
+
+          <span aria-hidden="true"> · </span>
+
+          <button
+            type="button"
+            class="gk-text-link bold"
+            (click)="goToPortalLogin()"
+          >
+            Back to Staff Portal
+          </button>
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

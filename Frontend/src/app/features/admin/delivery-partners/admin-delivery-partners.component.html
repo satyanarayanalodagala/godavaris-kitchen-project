@@ -1,0 +1,69 @@
+<section class="partners-page">
+  <header class="heading">
+    <div>
+      <p class="crumb"><a routerLink="/admin/dashboard">Dashboard</a> / Delivery Partners</p>
+      <p class="eyebrow">GODAVARI’S KITCHEN · ADMIN PORTAL</p>
+      <h1>Delivery Partner Management</h1>
+      <p class="muted">Create and manage delivery partner accounts, profiles and account status.</p>
+    </div>
+    <div class="actions">
+      <button class="secondary" [disabled]="busy()" (click)="refresh()">↻ Refresh partners</button>
+      <button class="primary" [disabled]="busy()" (click)="add()">+ Add delivery partner</button>
+    </div>
+  </header>
+  <div class="summary">
+    <button class="stat" [class.selected]="status()==='all'" (click)="filter('all')"><span class="stat-icon sage">♟</span><span>Total Partners<strong>{{total()}}</strong></span></button>
+    <button class="stat" [class.selected]="status()==='active'" (click)="filter('active')"><span class="stat-icon green">✓</span><span>Active Partners<strong>{{active()}}</strong></span></button>
+    <button class="stat" [class.selected]="status()==='inactive'" (click)="filter('inactive')"><span class="stat-icon red">×</span><span>Inactive Partners<strong>{{inactive()}}</strong></span></button>
+    <div class="stat static"><span class="stat-icon gold">+</span><span>New This Month<strong>{{newThisMonth()}}</strong></span></div>
+  </div>
+  <section class="panel" *ngIf="(mode()==='details' ? selected() : null) as p">
+    <header class="panel-heading"><div><p class="eyebrow">DELIVERY PARTNER ACCOUNT</p><h2>{{p.fullName}}</h2><p class="muted">Partner ID: #{{p.id}}</p></div><button class="secondary" [disabled]="busy()" (click)="close()">Close</button></header>
+    <div class="profile-grid">
+      <div class="detail"><small>Full Name</small><strong>{{p.fullName}}</strong></div>
+      <div class="detail"><small>Email Address</small><strong>{{p.email}}</strong></div>
+      <div class="detail"><small>Mobile Number</small><strong>{{p.phone || '—'}}</strong></div>
+      <div class="detail"><small>Account Role</small><strong>{{p.role}}</strong></div>
+      <div class="detail"><small>Registration Date</small><strong>{{p.createdAt | date:'dd MMM yyyy'}}</strong></div>
+      <div class="detail"><small>Account Status</small><span class="status" [class.active]="p.active" [class.inactive]="!p.active">{{p.active?'Active':'Inactive'}}</span></div>
+    </div>
+    <div class="actions"><button class="primary" [disabled]="busy()" (click)="edit(p)">Edit partner</button><button [class.danger]="p.active" [class.secondary]="!p.active" [disabled]="busy()" (click)="toggle(p)">{{p.active?'Deactivate account':'Activate account'}}</button><button class="secondary email-action" [disabled]="busy() || !p.active" (click)="resend(p)">✉ Resend appointment email</button></div>
+  </section>
+  <section class="panel" *ngIf="mode()==='create' || mode()==='edit'">
+    <header class="panel-heading"><div><p class="eyebrow">DELIVERY PARTNER ACCOUNT</p><h2>{{mode()==='create'?'Add Delivery Partner':'Edit Partner Details'}}</h2></div><button class="secondary" [disabled]="busy()" (click)="close()">Close</button></header>
+    <p class="notice" *ngIf="mode()==='create'">Creates a delivery partner account and sends an appointment email with a secure password setup link.</p>
+    <form (ngSubmit)="save()" #partnerForm="ngForm">
+      <fieldset [disabled]="busy()">
+        <div class="profile-grid">
+          <label>Full Name<input name="name" [(ngModel)]="form.fullName" required minlength="2" maxlength="100" /></label>
+          <label>Email Address<input type="email" name="email" [(ngModel)]="form.email" required email /></label>
+          <label>Mobile Number<input type="tel" name="phone" [(ngModel)]="form.phone" required maxlength="20" /></label>
+          <label *ngIf="mode()==='create'">Initial Password<input [type]="showPassword?'text':'password'" name="password" [(ngModel)]="form.password" required minlength="6" maxlength="100" autocomplete="new-password" />
+            <button class="secondary" type="button" (click)="showPassword=!showPassword">{{showPassword?'Hide':'Show'}} password</button>
+          </label>
+        </div>
+        <div class="actions"><button class="primary" type="submit" [disabled]="partnerForm.invalid || busy()">{{busy()?'Saving...':mode()==='create'?'Create delivery partner':'Save changes'}}</button><button class="secondary" type="button" (click)="close()">Cancel</button></div>
+      </fieldset>
+    </form>
+  </section>
+  <section class="panel">
+    <header class="panel-heading"><div><p class="eyebrow">DELIVERY PARTNER DIRECTORY</p><h2>Registered Delivery Partners</h2><p class="muted">Search, filter and manage delivery partner accounts.</p></div><span class="count-pill">{{filtered().length}} partners</span></header>
+    <div class="filter-grid">
+      <label>Search<input type="search" placeholder="Name, email or mobile number" [ngModel]="search()" (ngModelChange)="search.set($event); page.set(1)" /></label>
+      <label>Status<select [ngModel]="status()" (ngModelChange)="filter($event)"><option value="all">All partners</option><option value="active">Active partners</option><option value="inactive">Inactive partners</option></select></label>
+      <label>Sort by<select [ngModel]="sort()" (ngModelChange)="sort.set($event); page.set(1)"><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="new">Newest first</option></select></label>
+      <label>Rows<select [ngModel]="rows()" (ngModelChange)="rows.set($event); page.set(1)"><option [ngValue]="15">15</option><option [ngValue]="30">30</option><option [ngValue]="50">50</option></select></label>
+      <div><button class="secondary" (click)="resetFilters()">Reset filters</button></div>
+    </div>
+    <p class="empty" *ngIf="loadFailed()">Unable to refresh delivery partners. Please retry.</p>
+    <p class="empty" *ngIf="busy() && !total()">Loading delivery partners...</p>
+    <p class="empty" *ngIf="!busy() && !loadFailed() && !filtered().length">No partners match your selected filters.</p>
+    <div class="table-scroll" *ngIf="filtered().length">
+      <table><thead><tr><th>Partner ID</th><th>Delivery Partner</th><th>Mobile Number</th><th>Registered On</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody><tr *ngFor="let p of visible()"><td>#{{p.id}}</td><td><div class="person"><span class="avatar">{{initials(p)}}</span><div><strong>{{p.fullName}}</strong><small>{{p.email}}</small></div></div></td><td>{{p.phone || '—'}}</td><td>{{p.createdAt | date:'dd MMM yyyy'}}</td><td><span class="status" [class.active]="p.active" [class.inactive]="!p.active">{{p.active?'Active':'Inactive'}}</span></td><td><div class="actions"><button class="secondary" [disabled]="busy()" (click)="view(p)">View details →</button><button [class.danger]="p.active" [class.secondary]="!p.active" [disabled]="busy()" (click)="toggle(p)">{{p.active?'Deactivate':'Activate'}}</button></div></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pagination" *ngIf="filtered().length"><span>{{filtered().length}} matching partners</span><div class="actions"><button class="secondary" [disabled]="currentPage()===1" (click)="page.set(currentPage()-1)">Previous</button><span>Page {{currentPage()}} of {{pages()}}</span><button class="secondary" [disabled]="currentPage()===pages()" (click)="page.set(currentPage()+1)">Next</button></div></div>
+  </section>
+  <div *ngIf="toast() as t" class="toast" [class.success]="!t.error" [class.error]="t.error" role="status">{{t.message}}</div>
+</section>

@@ -1,0 +1,50 @@
+# Godavari's Kitchen
+
+A full-stack restaurant management and online food ordering application built using Angular, Spring Boot and MySQL.
+
+## Key Features
+
+- Customer registration and authentication
+- Online food ordering and cart management
+- Table booking and dine-in management
+- Admin and staff dashboards
+- Delivery management and order tracking
+- Razorpay payment integration
+- Partial payments and refunds
+- PDF invoice and receipt generation
+- Email and WhatsApp notifications
+- AI-powered restaurant assistant with database fallback
+- JWT authentication and role-based access control
+
+## Technology Stack
+
+- Frontend: Angular, TypeScript, HTML, CSS
+- Backend: Java, Spring Boot, Spring Security, REST APIs
+- Database: MySQL, Spring Data JPA, Hibernate
+- Integrations: Razorpay, OpenAI, Google OAuth, SMTP, WhatsApp Cloud API
+- Tools: Git, GitHub, Maven, Postman, Docker
+
+## Project Structure
+
+- Frontend/ - Angular frontend application
+- backend/ - Spring Boot backend application
+
+## Local Development
+
+Backend: Configure MySQL and required environment variables, then run `mvnw.cmd spring-boot:run` from the backend directory.
+
+Frontend: Run `npm install` and `npm start` from the Frontend directory.
+
+## Security
+
+Sensitive credentials must be supplied through environment variables. Never commit API secrets, passwords or private tokens.
+
+## Deployment
+
+- Frontend: Vercel (planned)
+- Backend: Render (planned)
+- Database: Cloud-hosted MySQL (planned)
+
+## Project Status
+
+Developed for local execution. Cloud deployment is in progress.

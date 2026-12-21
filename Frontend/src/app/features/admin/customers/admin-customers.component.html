@@ -1,0 +1,707 @@
+<section class="customers-page">
+
+  <!-- PAGE HEADER -->
+
+  <header class="heading">
+
+    <div>
+
+      <div class="crumb">
+        <a routerLink="/admin/dashboard">
+          Dashboard
+        </a>
+        / Customers
+      </div>
+
+      <p class="eyebrow">
+        GODAVARI’S KITCHEN · ADMIN PORTAL
+      </p>
+
+      <h1>Customer Management</h1>
+
+      <p class="muted">
+        Manage registered customers,
+        account details and account status.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="secondary"
+      (click)="refresh()"
+      [disabled]="loading() || saving()">
+
+      ↻ Refresh customers
+
+    </button>
+
+  </header>
+
+  <!-- SUMMARY CARDS -->
+
+  <div class="summary">
+
+    <button
+      type="button"
+      class="stat"
+      [class.selected]="status() === 'ALL'"
+      (click)="selectStatus('ALL')">
+
+      <span class="stat-icon sage">♙</span>
+
+      <span>
+        <small>Total Customers</small>
+        <strong>
+          {{ loaded() ? totalCustomers() : '—' }}
+        </strong>
+      </span>
+
+    </button>
+
+    <button
+      type="button"
+      class="stat"
+      [class.selected]="status() === 'ACTIVE'"
+      (click)="selectStatus('ACTIVE')">
+
+      <span class="stat-icon green">✓</span>
+
+      <span>
+        <small>Active Customers</small>
+        <strong>
+          {{ loaded() ? activeCustomers() : '—' }}
+        </strong>
+      </span>
+
+    </button>
+
+    <button
+      type="button"
+      class="stat"
+      [class.selected]="status() === 'INACTIVE'"
+      (click)="selectStatus('INACTIVE')">
+
+      <span class="stat-icon red">×</span>
+
+      <span>
+        <small>Inactive Customers</small>
+        <strong>
+          {{ loaded() ? inactiveCustomers() : '—' }}
+        </strong>
+      </span>
+
+    </button>
+
+    <div class="stat static">
+
+      <span class="stat-icon gold">+</span>
+
+      <span>
+        <small>New This Month</small>
+        <strong>
+          {{ loaded() ? newCustomers() : '—' }}
+        </strong>
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- SUCCESS NOTIFICATION -->
+
+  <div
+    class="toast success"
+    role="status"
+    *ngIf="success()">
+
+    ✓ {{ success() }}
+
+  </div>
+
+  <!-- ERROR NOTIFICATION -->
+
+  <div
+    class="toast error"
+    role="alert"
+    *ngIf="error()">
+
+    {{ error() }}
+
+  </div>
+
+  <!-- CUSTOMER INFORMATION -->
+
+  <section
+    class="panel"
+    id="customer-details"
+    *ngIf="selectedCustomer() as customer">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <p class="eyebrow">
+          CUSTOMER PROFILE
+        </p>
+
+        <h2>{{ customer.fullName }}</h2>
+
+        <p class="muted">
+          Customer ID: #{{ customer.id }}
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="closeDetails()"
+        [disabled]="saving()">
+
+        Close
+
+      </button>
+
+    </div>
+
+    <!-- VIEW PROFILE -->
+
+    <ng-container *ngIf="!editMode()">
+
+      <div class="profile-grid">
+
+        <div class="detail">
+
+          <small>Full Name</small>
+          <strong>{{ customer.fullName }}</strong>
+
+        </div>
+
+        <div class="detail">
+
+          <small>Email Address</small>
+          <strong>{{ customer.email }}</strong>
+
+        </div>
+
+        <div class="detail">
+
+          <small>Mobile Number</small>
+          <strong>{{ customer.phone || '—' }}</strong>
+
+        </div>
+
+        <div class="detail">
+
+          <small>Account Role</small>
+          <strong>{{ customer.role }}</strong>
+
+        </div>
+
+        <div class="detail">
+
+          <small>Registration Date</small>
+
+          <strong>
+            {{
+              customer.createdAt
+                ? (customer.createdAt | date:'dd MMM yyyy')
+                : '—'
+            }}
+          </strong>
+
+        </div>
+
+        <div class="detail">
+
+          <small>Account Status</small>
+
+          <span
+            class="status"
+            [class.active]="customer.active"
+            [class.inactive]="!customer.active">
+
+            {{ customer.active ? 'Active' : 'Inactive' }}
+
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="primary"
+          (click)="editCustomer()"
+          [disabled]="saving() || !loaded()">
+
+          Edit customer
+
+        </button>
+
+        <button
+          type="button"
+          [class.danger]="customer.active"
+          [class.secondary]="!customer.active"
+          (click)="toggleStatus(customer)"
+          [disabled]="saving() || !loaded()">
+
+          {{
+            customer.active
+              ? 'Deactivate account'
+              : 'Activate account'
+          }}
+
+        </button>
+
+      </div>
+
+    </ng-container>
+
+    <!-- EDIT CUSTOMER -->
+
+    <form
+      *ngIf="editMode()"
+      #customerForm="ngForm"
+      (ngSubmit)="saveCustomer()">
+
+      <fieldset [disabled]="saving()">
+
+        <div class="profile-grid">
+
+          <label>
+
+            Full Name
+
+            <input
+              type="text"
+              name="fullName"
+              [(ngModel)]="form.fullName"
+              minlength="2"
+              maxlength="100"
+              required>
+
+          </label>
+
+          <label>
+
+            Email Address
+
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="form.email"
+              maxlength="100"
+              email
+              required>
+
+          </label>
+
+          <label>
+
+            Mobile Number
+
+            <input
+              type="tel"
+              name="phone"
+              [(ngModel)]="form.phone"
+              maxlength="15"
+              required>
+
+          </label>
+
+        </div>
+
+        <div class="actions">
+
+          <button
+            type="submit"
+            class="primary"
+            [disabled]="customerForm.invalid || saving()">
+
+            {{
+              saving()
+                ? 'Saving...'
+                : 'Save changes'
+            }}
+
+          </button>
+
+          <button
+            type="button"
+            class="secondary"
+            (click)="cancelEdit()"
+            [disabled]="saving()">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+      </fieldset>
+
+    </form>
+
+  </section>
+
+  <!-- CUSTOMER LIST -->
+
+  <section class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <p class="eyebrow">
+          CUSTOMER DIRECTORY
+        </p>
+
+        <h2>Registered Customers</h2>
+
+        <p class="muted">
+          Search, filter and manage customer accounts.
+        </p>
+
+      </div>
+
+      <span
+        class="count-pill"
+        *ngIf="loaded()">
+
+        {{ filtered().length }} customers
+
+      </span>
+
+    </div>
+
+    <!-- FILTERS -->
+
+    <div class="filter-grid">
+
+      <label>
+
+        Search
+
+        <input
+          type="search"
+          placeholder="Name, email or mobile number"
+          [ngModel]="query()"
+          (ngModelChange)="changeQuery($event)">
+
+      </label>
+
+      <label>
+
+        Status
+
+        <select
+          [ngModel]="status()"
+          (ngModelChange)="selectStatus($event)">
+
+          <option value="ALL">
+            All customers
+          </option>
+
+          <option value="ACTIVE">
+            Active customers
+          </option>
+
+          <option value="INACTIVE">
+            Inactive customers
+          </option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Sort by
+
+        <select
+          [ngModel]="sort()"
+          (ngModelChange)="changeSort($event)">
+
+          <option value="NEWEST">
+            Newest first
+          </option>
+
+          <option value="OLDEST">
+            Oldest first
+          </option>
+
+          <option value="NAME_ASC">
+            Name A–Z
+          </option>
+
+          <option value="NAME_DESC">
+            Name Z–A
+          </option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Rows
+
+        <select
+          [ngModel]="size()"
+          (ngModelChange)="changeSize($event)">
+
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="15">15</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+
+        </select>
+
+      </label>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="resetFilters()">
+
+          Reset filters
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- LOADING -->
+
+    <div
+      class="empty"
+      *ngIf="loading()">
+
+      Loading customers from database...
+
+    </div>
+
+    <!-- LOAD FAILURE -->
+
+    <div
+      class="empty"
+      *ngIf="!loading() && !loaded()">
+
+      <p>Customer data could not be loaded.</p>
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="refresh()">
+
+        Try again
+
+      </button>
+
+    </div>
+
+    <!-- EMPTY RESULTS -->
+
+    <div
+      class="empty"
+      *ngIf="
+        !loading() &&
+        loaded() &&
+        filtered().length === 0
+      ">
+
+      No customers found.
+
+    </div>
+
+    <!-- CUSTOMER TABLE -->
+
+    <div
+      class="table-scroll"
+      *ngIf="
+        !loading() &&
+        loaded() &&
+        filtered().length > 0
+      ">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Customer ID</th>
+            <th>Customer</th>
+            <th>Mobile Number</th>
+            <th>Registered On</th>
+            <th>Status</th>
+            <th>Actions</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="
+              let customer of visibleCustomers();
+              trackBy: trackById
+            ">
+
+            <td>#{{ customer.id }}</td>
+
+            <td>
+
+              <div class="customer">
+
+                <span
+                  class="avatar"
+                  aria-hidden="true">
+
+                  {{ initials(customer.fullName) }}
+
+                </span>
+
+                <div>
+
+                  <strong>
+                    {{ customer.fullName }}
+                  </strong>
+
+                  <small>
+                    {{ customer.email }}
+                  </small>
+
+                </div>
+
+              </div>
+
+            </td>
+
+            <td>
+              {{ customer.phone || '—' }}
+            </td>
+
+            <td>
+
+              {{
+                customer.createdAt
+                  ? (customer.createdAt | date:'dd MMM yyyy')
+                  : '—'
+              }}
+
+            </td>
+
+            <td>
+
+              <span
+                class="status"
+                [class.active]="customer.active"
+                [class.inactive]="!customer.active">
+
+                {{
+                  customer.active
+                    ? 'Active'
+                    : 'Inactive'
+                }}
+
+              </span>
+
+            </td>
+
+            <td>
+
+              <div class="actions">
+
+                <button
+                  type="button"
+                  class="secondary"
+                  (click)="viewCustomer(customer)"
+                  [disabled]="saving()">
+
+                  View details →
+
+                </button>
+
+                <button
+                  type="button"
+                  [class.danger]="customer.active"
+                  [class.secondary]="!customer.active"
+                  (click)="toggleStatus(customer)"
+                  [disabled]="saving()">
+
+                  {{
+                    customer.active
+                      ? 'Deactivate'
+                      : 'Activate'
+                  }}
+
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+
+    <div
+      class="pagination"
+      *ngIf="loaded() && filtered().length > 0">
+
+      <span>
+
+        Showing {{ firstRow() }}
+        – {{ lastRow() }}
+        of {{ filtered().length }}
+
+      </span>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="previousPage()"
+          [disabled]="page() === 0">
+
+          Previous
+
+        </button>
+
+        <span>
+          Page {{ page() + 1 }} of {{ pages() }}
+        </span>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="nextPage()"
+          [disabled]="page() >= pages() - 1">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</section>

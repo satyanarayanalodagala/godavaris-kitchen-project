@@ -1,0 +1,1380 @@
+<div class="dashboard-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Customer navigation">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 36h46c-2 12-12 18-23 18S11 48 9 36zM24 59h16M23 29c8-9-8-10 0-20M32 29c8-9-8-10 0-20M41 29c8-9-8-10 0-20"/></svg></div>
+      <h2>Godavari's<br>Kitchen</h2>
+      <p>CUSTOMER PORTAL</p>
+      
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Customer pages">
+
+      <p class="nav-group-label">MAIN</p>
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'overview'"
+        [attr.aria-current]="tab === 'overview' ? 'page' : null"
+        (click)="selectTab('overview')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg></span><span class="nav-label">Dashboard</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'menu'"
+        [attr.aria-current]="tab === 'menu' ? 'page' : null"
+        (click)="openMenu()">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v7c0 3 6 3 6 0V3M7 3v18M17 3c-3 3-3 8 0 10h3V3zM20 13v8"/></svg></span><span class="nav-label">Explore Menu</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'cart'"
+        [attr.aria-current]="tab === 'cart' ? 'page' : null"
+        (click)="openCart()">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg></span><span class="nav-label">Cart</span><span class="nav-count" *ngIf="cart()?.totalItems">{{ cart()?.totalItems }}</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'history'"
+        [attr.aria-current]="tab === 'history' ? 'page' : null"
+        (click)="selectTab('history')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l7-5 7 5v12H5zM5 8l7 4 7-4M12 12v8"/></svg></span><span class="nav-label">My Orders</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'reservations'"
+        [attr.aria-current]="tab === 'reservations' ? 'page' : null"
+        (click)="openReservations()">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5M17 3v5M3 10h18"/></svg></span><span class="nav-label">Reservations</span>
+      </button>
+
+      <p class="nav-group-label">MY LISTS</p>
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'favourites'"
+        [attr.aria-current]="tab === 'favourites' ? 'page' : null"
+        (click)="selectTab('favourites')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 22l8.8-9.1a5 5 0 0 0 0-7.1z"/></svg></span><span class="nav-label">Favourites</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'wishlist'"
+        [attr.aria-current]="tab === 'wishlist' ? 'page' : null"
+        (click)="selectTab('wishlist')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="nav-label">Wishlist</span>
+      </button>
+
+      <p class="nav-group-label">ACCOUNT &amp; REWARDS</p>
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'rewards'"
+        [attr.aria-current]="tab === 'rewards' ? 'page' : null"
+        (click)="selectTab('rewards')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8 14-3 7 7-3 7 3-3-7M12 6l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 8.3 11 8z"/></svg></span><span class="nav-label">Loyalty &amp; Rewards</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'addresses'"
+        [attr.aria-current]="tab === 'addresses' ? 'page' : null"
+        (click)="selectTab('addresses')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="nav-label">Addresses</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'payments'"
+        [attr.aria-current]="tab === 'payments' ? 'page' : null"
+        (click)="selectTab('payments')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nav-label">Payments</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'invoices'"
+        [attr.aria-current]="tab === 'invoices' ? 'page' : null"
+        (click)="selectTab('invoices')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l5 5v13H6zM15 3v6h5M9 12h8M9 16h8"/></svg></span><span class="nav-label">Invoices</span>
+      </button>
+
+      <p class="nav-group-label">ENGAGE</p>
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'notifications'"
+        [attr.aria-current]="tab === 'notifications' ? 'page' : null"
+        (click)="selectTab('notifications')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg></span><span class="nav-label">Notifications</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'reviews'"
+        [attr.aria-current]="tab === 'reviews' ? 'page' : null"
+        (click)="selectTab('reviews')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4 1-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4L2.8 9.8l6.4-1z"/></svg></span><span class="nav-label">Reviews</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'support'"
+        [attr.aria-current]="tab === 'support' ? 'page' : null"
+        (click)="selectTab('support')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v3M20 15v3c0 2-2 3-5 3"/><rect x="3" y="11" width="4" height="6" rx="2"/><rect x="17" y="11" width="4" height="6" rx="2"/></svg></span><span class="nav-label">Support Requests</span>
+      </button>
+
+      <button type="button" class="nav-item"
+        [class.active]="tab === 'profile'"
+        [attr.aria-current]="tab === 'profile' ? 'page' : null"
+        (click)="selectTab('profile')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></span><span class="nav-label">My Profile</span>
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button type="button" class="logout-button" (click)="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <header class="topbar" id="customer-top">
+      <div class="topbar-title">
+        <button *ngIf="tab !== 'overview'" type="button" class="dashboard-return" (click)="selectTab('overview')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg> Dashboard</button>
+        <h1>{{ pageTitle }}</h1>
+        <a class="support-header-link" routerLink="/customer/support-chat" aria-label="24/7 automated customer support chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 14v-3a8 8 0 0 1 16 0v3M20 15v3c0 2-2 3-5 3"/>
+            <rect x="3" y="11" width="4" height="6" rx="2"/>
+            <rect x="17" y="11" width="4" height="6" rx="2"/>
+          </svg>
+          <span>24/7 Support</span>
+        </a>
+      </div>
+      <form class="search-box" *ngIf="tab !== 'menu'" (ngSubmit)="searchCatalogue()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" name="searchTerm" [(ngModel)]="searchTerm" placeholder="Search for dishes (Biryani, Curry...)" aria-label="Search dishes">
+        <button type="submit" aria-label="Search dishes">Search</button>
+      </form>
+      <div class="topbar-right">
+        <button type="button" class="header-action" [disabled]="loading()" (click)="refreshDashboard()" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></svg> <span>Refresh</span></button>
+        <button type="button" class="notification-button" aria-label="Notifications" (click)="selectTab('notifications')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg></button>
+        <button type="button" class="topbar-profile" (click)="selectTab('profile')" aria-label="Open my profile">
+          <span class="profile-avatar">{{ customerName().charAt(0).toUpperCase() }}</span>
+          <strong [title]="customerName()">{{ shortCustomerName() }}</strong> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Action feedback uses the position of the originating control. -->
+    <div class="local-action-notice" *ngFor="let notice of actionNotices()" [class.error-notice]="notice.kind === 'error'" [style.left.px]="notice.left" [style.top.px]="notice.top" [attr.role]="notice.kind === 'error' ? 'alert' : 'status'">
+      <span>{{ notice.message }}</span><button type="button" aria-label="Dismiss message" (click)="dismissNotice(notice.id)">×</button>
+    </div>
+    <!-- LOADING -->
+    <div class="loading-panel" *ngIf="loading()">
+      <div class="loader"></div>
+      <p>Preparing your dining experience...</p>
+    </div>
+
+    <!-- DASHBOARD OVERVIEW -->
+    <section *ngIf="tab === 'overview'" class="dashboard-overview">
+
+      <section class="hero-banner">
+        <div class="hero-content">
+          
+          <p class="hero-eyebrow">GODAVARI’S KITCHEN · CUSTOMER PORTAL</p>
+          <h2 class="hero-title">Welcome back,<br><span>{{ shortCustomerName() }}!</span></h2>
+          <p class="hero-subtitle">Discover authentic Andhra flavours, delivered with love.</p>
+          <div class="hero-actions">
+            <button class="primary-button" type="button" (click)="openMenu()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg> Order Online
+            </button>
+            <button class="secondary-button" type="button" (click)="bookTable()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5M17 3v5M3 10h18"/></svg> Reserve a Table
+            </button>
+          </div>
+        </div>
+        <div class="hero-food hero-scenery" aria-hidden="true">
+          <img [src]="heroImage" alt="" loading="eager" fetchpriority="high">
+        </div>
+      </section>
+
+      <!-- SUMMARY CARDS -->
+      <section class="summary-grid" aria-label="Customer account summary">
+        <button type="button" class="summary-card dashboard-summary-card" (click)="selectTab('history')" aria-label="View Total Orders">
+          <span class="summary-icon green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l2 14H3zM8 7V5a4 4 0 0 1 8 0v2"/></svg></span>
+          <span class="summary-copy">
+            <span class="summary-label">Total Orders</span>
+            <strong class="summary-number">{{ totalOrders() }}</strong>
+            
+          </span>
+        </button>
+
+        <button type="button" class="summary-card dashboard-summary-card" (click)="openReservations()" aria-label="View Upcoming Reservations">
+          <span class="summary-icon orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5M17 3v5M3 10h18"/></svg></span>
+          <span class="summary-copy">
+            <span class="summary-label">Upcoming Reservations</span>
+            <strong class="summary-number">{{ totalReservations() }}</strong>
+            
+          </span>
+        </button>
+
+        <button type="button" class="summary-card dashboard-summary-card" (click)="selectTab('favourites')" aria-label="View Favourites">
+          <span class="summary-icon rose" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 22l8.8-9.1a5 5 0 0 0 0-7.1z"/></svg></span>
+          <span class="summary-copy">
+            <span class="summary-label">Favourites</span>
+            <strong class="summary-number">{{ totalSavedItems() }}</strong>
+            
+          </span>
+        </button>
+
+        <button type="button" class="summary-card dashboard-summary-card" (click)="selectTab('rewards')" aria-label="View Loyalty Points">
+          <span class="summary-icon gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8 14-3 7 7-3 7 3-3-7M12 6l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 8.3 11 8z"/></svg></span>
+          <span class="summary-copy">
+            <span class="summary-label">Loyalty Points</span>
+            <strong class="summary-number">{{ loyaltyPoints() ?? "—" }}</strong>
+            
+          </span>
+        </button>
+      </section>
+
+      <!-- QUICK ACTIONS -->
+      <section class="section-block quick-section">
+        <div class="section-heading"><h2>Quick Actions</h2></div>
+        <div class="quick-grid">
+          <button type="button" class="quick-card quick-orange" (click)="openMenu()">
+            <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M5 15a7 7 0 0 1 14 0zM12 5V3"/></svg></span>
+            <span class="quick-copy"><strong>Order Food</strong></span>
+            <span class="quick-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="quick-card quick-green" (click)="bookTable()">
+            <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v3H3zM6 11v10M18 11v10M2 15h2v6M22 15h-2v6"/></svg></span>
+            <span class="quick-copy"><strong>Book a Table</strong></span>
+            <span class="quick-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="quick-card quick-rose" (click)="selectTab('favourites')">
+            <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 22l8.8-9.1a5 5 0 0 0 0-7.1z"/></svg></span>
+            <span class="quick-copy"><strong>My Favourites</strong></span>
+            <span class="quick-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="quick-card quick-green" (click)="selectTab('addresses')">
+            <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <span class="quick-copy"><strong>Manage Addresses</strong></span>
+            <span class="quick-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="quick-card quick-orange" (click)="selectTab('history')">
+            <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="12" height="13" rx="1"/><path d="M14 9h5l3 5v4h-8"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span>
+            <span class="quick-copy"><strong>Track Order</strong></span>
+            <span class="quick-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RECENT ORDERS AND UPCOMING RESERVATION -->
+      <section class="dashboard-bottom-grid">
+        <div class="recent-orders-panel">
+          <div class="section-heading">
+            <h2>Recent Orders</h2>
+            <button type="button" class="text-button" (click)="selectTab('history')">View All <span>→</span></button>
+          </div>
+          <div class="table-card recent-orders-card">
+            <div class="empty-state" *ngIf="orders().length === 0">
+              <span>🍽</span><h3>No orders yet</h3>
+              <p>Your delicious journey starts here.</p>
+              <button type="button" class="primary-button" (click)="openMenu()">Explore Menu</button>
+            </div>
+            <div class="order-row dashboard-order-row" *ngFor="let order of recentOrders()">
+              
+              <div class="order-details">
+                <strong>#{{ order.orderNumber || order.id }}</strong>
+                <small>Ordered {{ parseDate(order.orderDate || order.createdAt) | date:'dd MMM yyyy, hh:mm a':'+0530' }}</small>
+              </div>
+              <span class="status-pill" [ngClass]="(order.status || 'Placed').toLowerCase()">{{ (order.status || 'Unknown').replaceAll('_', ' ') | titlecase }}</span>
+              <strong class="order-amount">₹{{ (order.totalAmount ?? order.total ?? 0) | number:'1.0-2' }}</strong>
+              <!-- Order history does not yet expose original items; start a new order instead of pretending to reconstruct one. -->
+              <button type="button" class="primary-button order-again-button" (click)="openMenu()" title="Choose dishes for a new order">Order again</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="upcoming-reservation-panel">
+          <div class="section-heading">
+            <h2>Upcoming Reservation</h2>
+            <button type="button" class="text-button" (click)="openReservations()">View All <span>→</span></button>
+          </div>
+          <div class="table-card reservation-preview-card">
+            <ng-container *ngIf="upcomingReservation() as reservation; else noUpcomingReservation">
+              <div class="reservation-preview">
+                <div class="reservation-date-tile" aria-hidden="true">
+                  <span>{{ parseDate(reservation.reservationDate || reservation.dateTime || reservation.date) | date:'MMM':'+0530' }}</span>
+                  <strong>{{ parseDate(reservation.reservationDate || reservation.dateTime || reservation.date) | date:'dd':'+0530' }}</strong>
+                  <small>{{ parseDate(reservation.reservationDate || reservation.dateTime || reservation.date) | date:'EEE':'+0530' }}</small>
+                </div>
+                <div class="reservation-details">
+                  <strong>Reservation #{{ reservation.id || reservation.reservationId }}</strong>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5M17 3v5M3 10h18"/></svg> {{ parseDate(reservation.reservationDate || reservation.dateTime || reservation.date) | date:'dd MMM yyyy':'+0530' }}</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {{ parseDate(reservation.reservationDate || reservation.dateTime || reservation.date) | date:'hh:mm a':'+0530' }}</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/></svg> {{ reservation.numberOfGuests ?? reservation.guests ?? '—' }} Guests</span>
+                </div>
+                <div class="reservation-preview-controls">
+                  <span class="status-pill" [ngClass]="(reservation.status || '').toLowerCase()">{{ (reservation.status || 'Unknown') | titlecase }}</span>
+                  <div class="reservation-actions">
+                <button type="button" class="outline-action"
+                  [disabled]="reservation.status !== 'PENDING'" (click)="openEditReservation(reservation)">Modify</button>
+                <button type="button" class="danger-outline-button"
+                  [disabled]="!canCancelReservation(reservation) || reservationCancelling()" (click)="requestCancelReservation(reservation.id || reservation.reservationId)">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #noUpcomingReservation>
+              <div class="empty-state compact-empty">
+                <span>▦</span><h3>No upcoming reservation</h3>
+                <p>Reserve a table for your next visit.</p>
+                <button type="button" class="primary-button" (click)="bookTable()">Book a Table</button>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED DISHES -->
+      <section class="section-block featured-section">
+        <div class="section-heading">
+          <div><h2>Featured Dishes</h2></div>
+          <button type="button" class="text-button" (click)="openMenu()">Explore All <span>→</span></button>
+        </div>
+        <div class="featured-grid dashboard-featured-grid">
+          <div class="empty-state" *ngIf="featuredMenuItems().length === 0">
+            <span>🍽</span><h3>No featured dishes available</h3><p>Please check back later.</p>
+          </div>
+          <article class="featured-card" *ngFor="let dish of featuredMenuItems().slice(0, 4)">
+            <div class="dish-image-wrap">
+              <img class="dish-photo"
+                [src]="resolveDishImage(dish)"
+                [alt]="dish.name || dish.itemName || dish.foodName || 'Featured dish'" (error)="onDishImageError($event)" loading="lazy">
+              <button type="button" class="dish-favourite-button"
+                [class.is-favourite]="isFavouriteDish(dish)"
+                [disabled]="favouritePending()" [attr.aria-pressed]="isFavouriteDish(dish)"
+                [attr.aria-label]="isFavouriteDish(dish) ? 'Remove from favourites' : 'Add to favourites'"
+                (click)="toggleFavouriteDish(dish)">
+                <svg viewBox="0 0 24 24" [attr.fill]="isFavouriteDish(dish) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 22l8.8-9.1a5 5 0 0 0 0-7.1z"/></svg>
+              </button>
+            </div>
+            <div class="featured-info">
+              <h3>{{ dish.name || dish.itemName || dish.foodName || 'Featured dish' }}</h3>
+              <div class="featured-card-bottom">
+                <strong class="dish-price" *ngIf="dish.price != null || dish.sellingPrice != null; else featuredNoPrice">₹{{ (dish.price ?? dish.sellingPrice) | number:'1.0-2' }}</strong>
+                <ng-template #featuredNoPrice><span class="dish-price">Price unavailable</span></ng-template>
+                <button type="button" class="primary-button add-cart-button"
+                  (click)="addDishToCart(dish)"
+                  [disabled]="dish.available === false || dish.isAvailable === false || dish.active === false || dish.outOfStock === true || dish.isOutOfStock === true || (dish.id == null &amp;&amp; dish.menuItemId == null) || (dish.price == null &amp;&amp; dish.sellingPrice == null) || addingItemId() !== null || checkoutSubmitting() || cartMutationPending() || cartLoading()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg>
+                  {{ addingItemId() === (dish.id ?? dish.menuItemId) ? 'Adding...' : (dish.available === false || dish.isAvailable === false || dish.outOfStock || dish.isOutOfStock) ? 'Unavailable' : 'Add to Cart' }}
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <div class="modal-backdrop" *ngIf="cancelReservationId !== null" (keydown.escape)="cancelReservationId = null">
+      <section class="reservation-edit-dialog" role="dialog" aria-modal="true" aria-label="Cancel reservation">
+        <h2>Cancel reservation?</h2><p>Confirm cancellation of this booking.</p>
+        <div class="reservation-actions"><button type="button" class="outline-action" (click)="cancelReservationId = null">Keep booking</button><button type="button" class="danger-outline-button" [disabled]="reservationCancelling()" (click)="confirmCancelReservation()">Cancel reservation</button></div>
+      </section>
+    </div>
+
+    <!-- EDIT RESERVATION DIALOG -->
+    <div class="modal-backdrop" *ngIf="editingReservation() as reservation" (keydown.escape)="closeEditReservation()">
+      <section class="reservation-edit-dialog" role="dialog"
+        aria-modal="true" aria-labelledby="editReservationTitle">
+        <div class="section-heading">
+          <h2 id="editReservationTitle">Modify Reservation</h2>
+          <button type="button" class="modal-close"
+            aria-label="Close" (click)="closeEditReservation()">×</button>
+        </div>
+        <label>
+          Reservation Date
+          <input type="date" [(ngModel)]="editReservationPicker.date" [min]="today" required>
+        </label>
+        
+        <div role="group" aria-label="Reservation time (12-hour format)">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
+            <label>
+              Hour
+              <select [(ngModel)]="editReservationPicker.hour" required>
+                <option value="" disabled>HH</option>
+                <option *ngFor="let hour of reservationHours" [value]="hour">{{ hour }}</option>
+              </select>
+            </label>
+        
+            <label>
+              Minute
+              <select [(ngModel)]="editReservationPicker.minute" required>
+                <option value="" disabled>MM</option>
+                <option *ngFor="let minute of reservationMinutes" [value]="minute">{{ minute }}</option>
+              </select>
+            </label>
+        
+            <label>
+              AM/PM
+              <select [(ngModel)]="editReservationPicker.period" required>
+                <option value="" disabled>Select</option>
+                <option *ngFor="let period of reservationPeriods" [value]="period">{{ period }}</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <label>
+          Number of Guests
+          <input type="number" min="1" max="100"
+            [(ngModel)]="editReservationGuests">
+        </label>
+        <label>
+          Special Request
+          <textarea rows="3" maxlength="500"
+            [(ngModel)]="editReservationSpecialRequest"
+            placeholder="Any special seating or dining requests?"></textarea>
+        </label>
+        <div class="reservation-actions">
+          <button type="button" class="outline-action"
+            [disabled]="reservationUpdating()"
+            (click)="closeEditReservation()">Back</button>
+          <button type="button" class="primary-button"
+            [disabled]="reservationUpdating()"
+            (click)="saveReservationChanges()">
+            {{ reservationUpdating() ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- EXPLORE MENU -->
+    <section class="section-block page-section catalogue-page" *ngIf="tab === 'menu'">
+      <div class="section-heading">
+        <div><h2>{{ foodBookingMode() ? 'Choose Food for Your Table' : 'Explore Our Menu' }}</h2>
+          <p *ngIf="!foodBookingMode()">Discover authentic flavours from Godavari's Kitchen, Rajahmundry.</p>
+          <p *ngIf="foodBookingMode()">Browse the full menu and select dishes for your confirmed reservation.</p></div>
+        <div class="catalogue-actions">
+          <button type="button" class="text-button" (click)="resetCatalogue()">Reset Filters</button>
+          <button *ngIf="!foodBookingMode()" type="button" class="text-button" (click)="openCart()">View Cart ({{ cart()?.totalItems || 0 }}) →</button>
+          <button *ngIf="foodBookingMode()" type="button" class="outline-action" (click)="reviewFoodBooking()">Back to Reservation</button>
+        </div>
+      </div>
+      <div *ngIf="foodBookingMode()" class="dining-menu-summary" aria-live="polite">
+        <div>
+          <strong>Table {{ selectedDiningReservation?.tableNumber || 'Assigned' }}</strong>
+          <p>Reservation #{{ selectedDiningReservation?.customerReservationId ?? selectedDiningReservation?.id }} · {{ selectedDiningReservation?.reservationDate }} · {{ selectedDiningReservation?.displayTime || selectedDiningReservation?.reservationTime }}</p>
+          <small>Dining selections are separate from your delivery cart.</small>
+        </div>
+        <div class="dining-menu-review">
+          <div><strong>{{ foodBookingCount() }} selected · ₹{{ foodBookingSubtotal() | number:'1.2-2' }}</strong><small>Subtotal before taxes</small></div>
+          <button type="button" class="primary-button" [disabled]="!foodBookingCount()" (click)="reviewFoodBooking()">Review Food Booking →</button>
+        </div>
+      </div>
+      <div class="menu-toolbar">
+        <input type="search" name="menuSearch" [(ngModel)]="searchTerm"
+               (ngModelChange)="visibleLimit.set(24)" placeholder="Search dishes..." aria-label="Search food catalogue">
+        <button type="button" class="text-button" (click)="clearSearch(); visibleLimit.set(24)">Clear</button>
+        <select aria-label="Diet" [ngModel]="selectedDiet()" (ngModelChange)="selectedDiet.set($event); visibleLimit.set(24)">
+          <option value="ALL">All diets</option><option value="VEG">Vegetarian</option><option value="NON_VEG">Non-vegetarian</option>
+        </select>
+        <select aria-label="Sort" [ngModel]="selectedSort()" (ngModelChange)="selectedSort.set($event); visibleLimit.set(24)">
+          <option value="default">Default order</option><option value="price/asc">Price: Low to High</option><option value="price/desc">Price: High to Low</option>
+          <option value="rating/desc">Rating: High to Low</option><option value="rating/asc">Rating: Low to High</option>
+        </select>
+      </div>
+      <label class="catalogue-availability"><input type="checkbox" [ngModel]="orderableOnly()" (ngModelChange)="orderableOnly.set($event); visibleLimit.set(24)"> Available to order only</label>
+      <div class="category-pills" *ngIf="catalogueCategories().length">
+        <button type="button" class="category-button" [class.active]="selectedCategory() === 'ALL'" [attr.aria-pressed]="selectedCategory() === 'ALL'"
+                (click)="selectedCategory.set('ALL'); visibleLimit.set(24)">ALL CATEGORIES</button>
+        <button *ngFor="let cat of catalogueCategories()" type="button" class="category-button"
+                [class.active]="selectedCategory() === cat" [attr.aria-pressed]="selectedCategory() === cat" (click)="selectedCategory.set(cat); visibleLimit.set(24)">{{ cat.replaceAll('_', ' ') }}</button>
+      </div>
+      <div class="loading-panel" *ngIf="catalogueLoading()"><div class="loader"></div><p>Loading food catalogue...</p></div>
+      <div class="alert error-alert" *ngIf="catalogueError()">{{ catalogueError() }} <button type="button" (click)="loadMenuImages()">Retry</button></div>
+      <p class="form-note" *ngIf="catalogueBackendLoading() || availabilityLoading()">Loading live prices and availability...</p>
+      <div class="alert error-alert" *ngIf="catalogueBackendError()">{{ catalogueBackendError() }} <button type="button" (click)="loadCatalogueBackend()">Retry</button></div>
+      <div class="alert error-alert" *ngIf="availabilityError()">Availability could not be verified. <button type="button" (click)="loadCatalogueBackend()">Retry</button></div>
+      <ng-container *ngIf="!catalogueLoading() && !catalogueError()">
+        <p class="catalogue-count" aria-live="polite">{{ catalogueItems.length }} of {{ mergedCatalogue().length }} dishes · {{ catalogueCategories().length }} categories</p>
+        
+        <p class="catalogue-note" *ngIf="!orderableOnly()">Menu preview prices are indicative until published. Please confirm dietary requirements with the restaurant.</p>
+        <div class="empty-state" *ngIf="!catalogueItems.length"><h3>No dishes found</h3><p>Try another search or filter.</p></div>
+        <div class="menu-grid">
+          <article class="featured-card" *ngFor="let dish of catalogueItems | slice:0:visibleLimit(); trackBy: catalogueTrackBy">
+            <img class="dish-photo" [src]="dish.image" [alt]="catalogueName(dish.name)"
+                 (error)="onDishImageError($event)" loading="lazy">
+            <div class="featured-info">
+              <h3>{{ catalogueName(dish.name) }}</h3>
+              <p>{{ dish.category.replaceAll('_', ' ') }}</p>
+              <p *ngIf="catalogueDiet(dish) === true" class="diet-veg">● Vegetarian <small *ngIf="dish.backend?.vegetarian == null">(indicative)</small></p>
+              <p *ngIf="catalogueDiet(dish) === null" class="catalogue-diet-unknown">Diet not confirmed</p>
+              <p *ngIf="catalogueDiet(dish) === false" class="diet-nonveg">● Non-vegetarian <small *ngIf="dish.backend?.vegetarian == null">(indicative)</small></p>
+              <p class="catalogue-description" *ngIf="dish.backend?.description">{{ dish.backend.description }}</p>
+              <p *ngIf="catalogueRating(dish) !== null">★ {{ catalogueRating(dish) }}</p>
+              <strong *ngIf="cataloguePrice(dish) !== null; else noPrice">₹{{ cataloguePrice(dish) | number:'1.0-2' }}</strong>
+              <ng-template #noPrice><p>Price not listed</p></ng-template>
+              <p class="catalogue-status" [class.status-ready]="canOrderCatalogue(dish)">{{ catalogueStatus(dish) }} <small *ngIf="catalogueBackendPrice(dish) === null && cataloguePrice(dish) !== null"> · Preview price</small></p>
+              <div class="catalogue-actions">
+                <button type="button" class="outline-action" (click)="openCatalogueDish(dish)">Details</button>
+                <button type="button" class="outline-action" *ngIf="dish.backend" [disabled]="favouritePending()" [attr.aria-pressed]="isFavouriteDish(dish.backend)" (click)="toggleFavouriteDish(dish.backend)"
+                        [attr.aria-label]="isFavouriteDish(dish.backend) ? 'Remove favourite' : 'Add favourite'">{{ isFavouriteDish(dish.backend) ? '♥' : '♡' }}</button>
+                <button type="button" class="outline-action" *ngIf="dish.backend" [disabled]="menuActionPending()"
+                        (click)="toggleCatalogueWish(dish)">{{ isCatalogueWish(dish) ? 'Saved' : 'Wishlist' }}</button>
+              </div>
+              <button type="button" class="primary-button" [disabled]="!canOrderCatalogue(dish) || addingItemId() !== null"
+                      (click)="addCatalogueToCart(dish)">{{ canOrderCatalogue(dish) ? (foodBookingMode() ? '+ Add to Food Booking' : 'Add to Cart') : 'Unavailable' }}</button>
+            </div>
+          </article>
+        </div>
+        <div class="catalogue-more" *ngIf="catalogueItems.length > visibleLimit()">
+          <button type="button" class="outline-action" (click)="visibleLimit.set(visibleLimit()+24)">Load More ({{ catalogueItems.length - visibleLimit() }} remaining)</button>
+        </div>
+      </ng-container>
+      <div class="modal-backdrop" *ngIf="selectedDish() as dish" (click)="closeDishDetails()" (keydown.escape)="closeDishDetails()">
+        <div class="modal-card catalogue-modal" role="dialog" aria-modal="true" aria-label="Food details" (click)="$event.stopPropagation()">
+          <div class="modal-header"><h3>{{ catalogueName(dish.name) }}</h3><button type="button" class="modal-close" aria-label="Close" (click)="closeDishDetails()">×</button></div>
+          <img class="dish-photo" [src]="dish.image" [alt]="catalogueName(dish.name)" (error)="onDishImageError($event)"
+               style="width:100%; height:auto; max-height:320px; object-fit:contain; margin:12px 0;">
+          <p *ngIf="catalogueDetailsLoading()">Loading dish details...</p>
+          <p>Category: {{ dish.category.replaceAll('_', ' ') }}</p>
+          <p>{{ dish.backend?.description || 'Detailed description will be added soon.' }}</p>
+          <p>{{ catalogueStatus(dish) }}</p>
+          <p *ngIf="cataloguePrice(dish) !== null">Price: ₹{{ cataloguePrice(dish) | number:'1.0-2' }} <small *ngIf="catalogueBackendPrice(dish) === null">(Estimated)</small></p>
+          <p *ngIf="dish.backend?.spiceLevel">Spice: {{ dish.backend.spiceLevel }}</p>
+          <p *ngIf="dish.backend?.ingredients">Ingredients: {{ dish.backend.ingredients }}</p>
+          <p *ngIf="dish.backend?.allergens">Allergens: {{ dish.backend.allergens }}</p>
+          <p *ngIf="dish.backend?.preparationTime">Preparation: {{ dish.backend.preparationTime }} mins</p>
+          <div class="catalogue-quantity" *ngIf="canOrderCatalogue(dish)">
+            <span>Quantity</span>
+            <button type="button" class="outline-action" aria-label="Decrease quantity" [disabled]="catalogueQuantity() <= 1" (click)="changeCatalogueQuantity(-1)">−</button>
+            <strong aria-live="polite">{{ catalogueQuantity() }}</strong>
+            <button type="button" class="outline-action" aria-label="Increase quantity" [disabled]="catalogueQuantity() >= 20" (click)="changeCatalogueQuantity(1)">+</button>
+            <strong>₹{{ (cataloguePrice(dish) || 0) * catalogueQuantity() | number:'1.0-2' }}</strong>
+          </div>
+          <div class="catalogue-actions">
+            <button type="button" class="outline-action" (click)="closeDishDetails()">Close</button>
+            <button type="button" class="primary-button" [disabled]="!canOrderCatalogue(dish) || addingItemId() !== null" (click)="addCatalogueToCart(dish, catalogueQuantity())">{{ canOrderCatalogue(dish) ? (foodBookingMode() ? '+ Add to Food Booking' : 'Add to Cart') : 'Unavailable' }}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CART -->
+    <section class="section-block page-section" *ngIf="tab === 'cart'">
+
+      <div class="section-heading">
+        <div>
+          <h2>My Cart</h2>
+          <p>Review your selected dishes before checkout.</p>
+        </div>
+        <button type="button" class="text-button" (click)="openMenu()">
+          Continue Shopping →
+        </button>
+      </div>
+
+      <div *ngIf="cartLoading()" class="loading-panel">
+        <div class="loader"></div>
+        <p>Loading your cart...</p>
+      </div>
+
+      <div class="alert error-alert" *ngIf="cartLoadFailed()">Cart could not be refreshed. <button type="button" (click)="loadCart()">Retry</button></div>
+      <div class="table-card" *ngIf="!cartLoading() && !cartLoadFailed()">
+
+        <div class="empty-state"
+          *ngIf="!cart()?.items?.length">
+          <span>🛒</span>
+          <h3>Your cart is empty</h3>
+          <p>Explore our menu and add your favourite dishes.</p>
+          <button type="button" class="primary-button" (click)="openMenu()">
+            Explore Menu
+          </button>
+        </div>
+
+        <div class="cart-item"
+          *ngFor="let item of cart()?.items">
+
+          <img
+            class="dish-photo"
+            [src]="resolveDishImage(item)"
+            [alt]="item.menuItemName" (error)="onDishImageError($event)" loading="lazy">
+
+          <div class="order-details">
+            <strong>{{ item.menuItemName }}</strong>
+            <small>₹{{ item.unitPrice }} each</small>
+            <strong>₹{{ item.totalPrice }}</strong>
+          </div>
+
+          <div class="cart-quantity">
+            <button type="button"
+              [disabled]="item.quantity <= 1 || checkoutSubmitting() || cartMutationPending() || cartLoading()"
+              (click)="changeCartQuantity(item, item.quantity - 1)">
+              −
+            </button>
+
+            <span>{{ item.quantity }}</span>
+
+            <button type="button"
+              [disabled]="item.quantity >= 20 || checkoutSubmitting() || cartMutationPending() || cartLoading()" (click)="changeCartQuantity(item, item.quantity + 1)">
+              +
+            </button>
+          </div>
+
+          <button type="button" class="danger-link"
+            [disabled]="checkoutSubmitting() || cartMutationPending() || cartLoading()" (click)="removeDishFromCart(item)">
+            Remove
+          </button>
+        </div>
+
+        <div class="cart-summary" *ngIf="cart()?.items?.length">
+          <p>Items: <strong>{{ cart()?.totalItems }}</strong></p>
+          <p>Subtotal: <strong>₹{{ cart()?.subtotal }}</strong></p>
+          <p>Discount: <strong>₹{{ cart()?.discountAmount || 0 }}</strong></p>
+          <p>Tax: <strong>₹{{ cart()?.taxAmount || 0 }}</strong></p>
+          <p>Delivery: <strong>₹{{ cart()?.deliveryCharge || 0 }}</strong></p>
+          <h3>Total: ₹{{ cart()?.finalAmount }}</h3>
+          <button type="button" class="primary-button" [disabled]="checkoutSubmitting() || cartMutationPending() || cartLoading()" (click)="openCheckoutReview()">Review Checkout →</button>
+          <div class="checkout-review" id="checkout-review" *ngIf="checkoutReview()">
+            <h3>Delivery details</h3>
+            <label>Saved address
+              <select [disabled]="checkoutSubmitting()" (change)="selectCheckoutAddress(addresses()[$any($event.target).selectedIndex - 1] || {})">
+                <option>Select an address</option>
+                <option *ngFor="let address of addresses()">{{ address.addressLine1 }}, {{ address.city }}</option>
+              </select>
+            </label>
+            <label>Delivery address <textarea [(ngModel)]="checkoutAddress" [disabled]="checkoutSubmitting()" rows="3" placeholder="Enter complete delivery address"></textarea></label>
+            <label>Contact number <input type="tel" [(ngModel)]="checkoutPhone" [disabled]="checkoutSubmitting()" maxlength="10" inputmode="numeric" placeholder="Enter mobile number"></label>
+            <div class="checkout-advance-box" *ngIf="checkoutPreview() as preview">
+              <h3>Order payment</h3>
+              <div><span>50% online advance (estimated)</span><strong>₹{{ preview.advance | number:'1.2-2' }}</strong></div>
+              <div><span>Remaining on delivery</span><strong>₹{{ preview.remaining | number:'1.2-2' }}</strong></div>
+              <p class="form-note">Save the order first, then review the final server-calculated advance in My Orders. Food preparation starts only after verified payment and restaurant confirmation.</p>
+            </div>
+            <button type="button" class="primary-button" [disabled]="checkoutSubmitting() || !checkoutPreview() || checkoutPaymentBusy() !== null || diningPaymentPending()" (click)="placeDeliveryOrder()">{{ checkoutSubmitting() ? 'Saving order...' : 'Place Order & Review Advance' }}</button>
+            <button type="button" class="outline-action" [disabled]="checkoutSubmitting()" (click)="checkoutReview.set(false)">Back to cart</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RESERVATIONS -->
+    <section class="section-block page-section"
+      *ngIf="tab === 'reservations'">
+
+      <div class="section-heading">
+        <div>
+          <h2>My Reservations</h2>
+          <p>Plan your next dining experience with us.</p>
+        </div>
+      </div>
+
+      <div class="form-card" id="book-table-form">
+        <h3>Book a Table</h3>
+
+        <p>Choose your preferred date, time and number of guests.</p>
+
+        <div class="form-grid">
+          <label>
+            Reservation Date
+            <input type="date" [ngModel]="reservationPicker.date" [min]="today" (ngModelChange)="reservationPicker.date = $event; loadSlots()" [disabled]="reservationSubmitting()" required>
+          </label>
+          
+          <label>Available time (AM/PM)
+            <select [ngModel]="selectedSlot" (ngModelChange)="chooseSlot($event)" [disabled]="slotsLoading() || reservationSubmitting()" required>
+              <option value="">Choose a time</option>
+              <option *ngFor="let slot of reservationSlots()" [value]="slot.displayTime || slot.slotTime" [disabled]="!slot.available">{{ slot.displayTime || slot.slotTime }} — {{ slot.available ? 'Available' : 'Unavailable' }}</option>
+            </select>
+            <small *ngIf="slotsLoading()">Checking availability...</small>
+            <small *ngIf="!slotsLoading() && !reservationSlots().length">No slots loaded. Change the date or guest count and try again.</small>
+          </label>
+          <label>
+            Number of Guests
+            <input type="number"
+              min="1"
+              max="100"
+              [ngModel]="reservationGuests" (ngModelChange)="reservationGuests = $event; loadSlots()" [disabled]="reservationSubmitting()">
+          </label>
+
+          <label>
+            Special Request
+            <textarea
+              maxlength="500"
+              [(ngModel)]="reservationSpecialRequest"
+              placeholder="Any special seating or dining requests?">
+            </textarea>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="outline-action" [disabled]="slotsLoading() || reservationSubmitting()" (click)="loadSlots()">Check Availability</button>
+          <button type="button" class="primary-button"
+            [disabled]="reservationSubmitting() || slotsLoading() || !selectedSlot || !reservationDate"
+            (click)="submitReservation()">
+            {{ reservationSubmitting() ? 'Booking...' : 'Request Reservation' }}
+          </button>
+        </div>
+        <p class="form-note">Your request remains pending until the restaurant confirms your table. Food can then be pre-booked for your confirmed reservation.</p>
+      </div>
+
+      <div class="table-card">
+        <div class="section-heading">
+          <h3>Your Reservations</h3>
+          <button type="button" class="text-button"
+            [disabled]="reservationLoading()" (click)="loadReservations(); loadDining()">
+            Refresh
+          </button>
+        </div>
+
+        <div class="empty-state"
+          *ngIf="reservations().length === 0">
+          <span>▦</span>
+          <h3>No reservations found</h3>
+          <p>Your upcoming reservations will appear here.</p>
+        </div>
+
+        <div class="order-row"
+          *ngFor="let reservation of reservations()">
+
+          <div class="order-food-icon">▦</div>
+
+          <div class="order-details">
+            <strong>
+              Reservation #{{ reservation.id || reservation.reservationId }}
+            </strong>
+            <small>
+              {{ parseDate(reservation.reservationDate || reservation.dateTime || reservation.date) | date:'dd-MM-yyyy, hh:mm a':'+0530' }}
+            </small>
+            <small>
+              Guests: {{ reservation.numberOfGuests }}
+            </small>
+          </div>
+
+          <span class="status-pill">
+            {{ reservation.status || 'Booked' }}
+          </span>
+
+          <button type="button" class="outline-action" [disabled]="reservation.status !== 'PENDING'" (click)="openEditReservation(reservation)">Modify</button>
+          <button type="button" class="danger-link" [disabled]="!canCancelReservation(reservation) || reservationCancelling()" (click)="requestCancelReservation(reservation.id || reservation.reservationId)">Cancel</button>
+          <button type="button" class="primary-button" *ngIf="reservation.status === 'CONFIRMED'" [disabled]="preOrderSubmitting() || diningPaymentPending()" (click)="beginFoodBooking(reservation)">Book Food</button>
+        </div>
+      </div>
+
+      <!-- FOOD PRE-BOOKING — CONFIRMED TABLE RESERVATIONS ONLY -->
+      <div class="form-card dining-booking-card" id="food-booking">
+        <div class="section-heading">
+          <div>
+            <h3>Food Pre-booking</h3>
+            <p>Reserve your table, then choose the dishes you want us to prepare.</p>
+          </div>
+          <button type="button" class="text-button" [disabled]="preOrderSubmitting() || diningPaymentPending()" (click)="loadDining()">Refresh</button>
+        </div>
+        <ol class="booking-steps" aria-label="Food booking process">
+          <li>Confirmed table</li><li>Choose dishes from menu</li><li>Pay required advance</li><li>Settle balance after service</li>
+        </ol>
+        <p class="form-note">The restaurant calculates the final bill and required advance, including applicable taxes. The booking is saved first, and preparation proceeds after verified advance payment.</p>
+        <p class="form-note" *ngIf="confirmedDiningReservations.length === 0">Food pre-booking is available for upcoming confirmed reservations. Refresh after your table is confirmed.</p>
+
+        <ng-container *ngIf="confirmedDiningReservations.length > 0">
+          <div class="form-grid">
+            <label>Confirmed reservation
+              <select [ngModel]="preOrderReservationId" (ngModelChange)="chooseFoodReservation($event)" [disabled]="preOrderSubmitting()">
+                <option [ngValue]="null">Choose a confirmed table booking</option>
+                <option *ngFor="let booking of confirmedDiningReservations" [ngValue]="booking.id">
+                  Reservation #{{ booking.customerReservationId ?? booking.id }} — {{ booking.reservationDate }} · {{ booking.displayTime || booking.reservationTime }} · Table {{ booking.tableNumber || 'Assigned' }}
+                </option>
+              </select>
+            </label>
+          </div>
+          <div *ngIf="preOrderReservationId && existingFoodBooking(preOrderReservationId)" class="form-note">
+            This reservation already has a food booking. Check its advance payment below.
+          </div>
+          <div class="catalogue-actions">
+            <button type="button" class="primary-button" [disabled]="!selectedDiningReservation || preOrderSubmitting() || diningPaymentPending() || !!existingFoodBooking(preOrderReservationId || 0)" (click)="openFoodBookingMenu()">
+              {{ preOrderItems().length ? 'Browse More Dishes' : 'Browse Full Menu' }} →
+            </button>
+          </div>
+          <div class="preorder-items" *ngIf="preOrderItems().length">
+            <h4>Review selected dishes</h4>
+            <div class="saved-item" *ngFor="let item of preOrderItems()">
+              <strong>{{ item.name }}</strong>
+              <div class="catalogue-quantity">
+                <button type="button" class="outline-action" aria-label="Decrease quantity" [disabled]="preOrderSubmitting() || item.quantity <= 1" (click)="changeFoodBookingQuantity(item.menuItemId,-1)">−</button>
+                <span>{{ item.quantity }}</span>
+                <button type="button" class="outline-action" aria-label="Increase quantity" [disabled]="preOrderSubmitting() || item.quantity >= 20" (click)="changeFoodBookingQuantity(item.menuItemId,1)">+</button>
+              </div>
+              <strong>₹{{ item.price * item.quantity | number:'1.2-2' }}</strong>
+              <button type="button" class="danger-link" [disabled]="preOrderSubmitting()" (click)="removePreOrderDish(item.menuItemId)">Remove</button>
+            </div>
+            <p class="form-note">Estimated subtotal: ₹{{ foodBookingSubtotal() | number:'1.2-2' }}. Taxes and advance will be calculated by the server.</p>
+            <button type="button" class="primary-button" [disabled]="!selectedDiningReservation || preOrderSubmitting() || diningPaymentPending() || catalogueBackendLoading() || availabilityLoading() || availabilityError() || !!existingFoodBooking(preOrderReservationId || 0)" (click)="saveFoodBooking()">
+              {{ preOrderSubmitting() ? 'Saving food booking...' : 'Continue to Advance Payment →' }}
+            </button>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Server-recorded, verified dining payment amounts -->
+      <div class="table-card dining-orders-card" id="dining-orders">
+        <div class="section-heading">
+          <div><h3>My Dining Orders &amp; Payments</h3><p>Track your food booking, advance payment and remaining bill.</p></div>
+          <button type="button" class="text-button" [disabled]="diningPaymentPending()" (click)="loadDining()">Refresh</button>
+        </div>
+        <div class="empty-state" *ngIf="!diningOrders().length">
+          <h3>No dining orders yet</h3>
+          <p>Your pre-booked and dine-in food orders will appear here once recorded.</p>
+        </div>
+        <article class="dining-order" *ngFor="let order of diningOrders()">
+          <div class="dining-order-heading">
+            <div>
+              <h4>{{ order.orderNumber || ('Dining order #' + order.id) }}</h4>
+              <small *ngIf="order.tableNumber">Table {{ order.tableNumber }}</small>
+              <small>{{ parseDate(order.createdAt) | date:'dd MMM yyyy, hh:mm a':'+0530' }}</small>
+            </div>
+            <span class="status-pill" [ngClass]="diningStatusClass(order)">{{ diningDisplayStatus(order) | titlecase }}</span>
+          </div>
+          <div class="dining-line-items" *ngIf="order.items?.length">
+            <div class="saved-item" *ngFor="let item of order.items">
+              <span>{{ item.itemName }} × {{ item.quantity }}</span>
+              <strong>₹{{ item.lineTotal | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+          <dl class="dining-amounts">
+            <div><dt>Subtotal</dt><dd>₹{{ order.subtotalAmount | number:'1.2-2' }}</dd></div>
+            <div><dt>CGST</dt><dd>₹{{ order.cgstAmount | number:'1.2-2' }}</dd></div>
+            <div><dt>SGST</dt><dd>₹{{ order.sgstAmount | number:'1.2-2' }}</dd></div>
+            <div><dt>Grand total</dt><dd>₹{{ order.grandTotalAmount | number:'1.2-2' }}</dd></div>
+            <div *ngIf="order.preOrder"><dt>Required advance</dt><dd>₹{{ order.requiredAdvanceAmount | number:'1.2-2' }}</dd></div>
+            <div><dt>Advance paid</dt><dd>₹{{ order.advancePaidAmount | number:'1.2-2' }}</dd></div>
+            <div><dt>Remaining balance</dt><dd>₹{{ order.remainingBalanceAmount | number:'1.2-2' }}</dd></div>
+            <div><dt>Payment status</dt><dd>{{ (order.paymentStatus || 'Unknown').replaceAll('_', ' ') | titlecase }}</dd></div>
+          </dl>
+          <p *ngIf="order.statusMessage" class="form-note">{{ order.statusMessage }}</p>
+          <p *ngIf="order.preOrder && !isHalfAdvance(order)" class="form-note">This saved booking has a different advance amount from 50%. Its recorded amount is preserved; contact the restaurant if it is incorrect.</p>
+          <div *ngIf="canPayDining(order)" class="dining-payment-actions">
+            <label>Payment method
+              <select [(ngModel)]="diningPaymentMode" [disabled]="diningPaymentPending()">
+                <option value="RAZORPAY_UPI">UPI</option>
+                <option value="RAZORPAY_CARD">Card</option>
+                <option value="RAZORPAY_NETBANKING">Net banking</option>
+                <option value="RAZORPAY_WALLET">Wallet</option>
+              </select>
+            </label>
+            <button type="button" class="primary-button" [disabled]="diningPaymentPending()" (click)="payDining(order)">
+              {{ diningPaymentPending() ? 'Processing...' : diningPaymentLabel(order) }}
+            </button>
+          </div>
+          <p class="form-note" *ngIf="!canPayDining(order) &amp;&amp; order.preOrder &amp;&amp; order.remainingBalanceAmount > 0 &amp;&amp; order.status !== 'CANCELLED' &amp;&amp; order.status !== 'COMPLETED'">
+            The remaining balance becomes payable after the restaurant marks your food as served.
+          </p>
+          <div class="form-card" *ngIf="canReviewDining(order)">
+            <h4>Dining Feedback</h4>
+            <ng-container *ngIf="hasDiningFeedback(order)">
+              <p>Food: {{ order.foodRating }} / 5 · Service: {{ order.serviceRating }} / 5</p>
+              <p *ngIf="order.feedbackComment">{{ order.feedbackComment }}</p>
+            </ng-container>
+            <button *ngIf="!isEditingDiningFeedback(order)" type="button" class="outline-action"
+              [disabled]="diningFeedbackPending()" (click)="openDiningFeedback(order)">
+              {{ hasDiningFeedback(order) ? 'Edit Dining Feedback' : 'Rate Your Dining Experience' }}
+            </button>
+            <div *ngIf="isEditingDiningFeedback(order)">
+              <div class="form-grid">
+                <label>Food rating
+                  <select [(ngModel)]="diningFoodRating" [disabled]="diningFeedbackPending()">
+                    <option *ngFor="let score of [1,2,3,4,5]" [ngValue]="score">{{ score }} / 5</option>
+                  </select>
+                </label>
+                <label>Service rating
+                  <select [(ngModel)]="diningServiceRating" [disabled]="diningFeedbackPending()">
+                    <option *ngFor="let score of [1,2,3,4,5]" [ngValue]="score">{{ score }} / 5</option>
+                  </select>
+                </label>
+              </div>
+              <label>Comments
+                <textarea [(ngModel)]="diningFeedbackComment" maxlength="1000" rows="3"
+                  [disabled]="diningFeedbackPending()" placeholder="Tell us about your food and service"></textarea>
+              </label>
+              <button type="button" class="primary-button" (click)="saveDiningFeedback(order)"
+                [disabled]="diningFeedbackPending()">
+                {{ diningFeedbackPending() ? 'Saving...' : 'Submit Dining Feedback' }}
+              </button>
+              <button type="button" class="outline-action" (click)="closeDiningFeedback()"
+                [disabled]="diningFeedbackPending()">Cancel</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MY ORDERS -->
+    <section class="section-block page-section" *ngIf="tab === 'history'">
+      <div class="section-heading">
+        <h2>My Orders</h2>
+        <button type="button" class="outline-action"
+          [disabled]="checkoutHistoryLoading() || checkoutPaymentBusy() !== null"
+          (click)="loadCheckoutHistory()">Refresh Orders & Payments</button>
+      </div>
+      <div class="checkout-status-note" role="status" *ngIf="checkoutNotice()">{{ checkoutNotice() }}</div>
+      <div class="checkout-status-note" role="alert" *ngIf="checkoutHistoryError()">{{ checkoutHistoryError() }}</div>
+      <p class="form-note" *ngIf="checkoutHistoryLoading()">Refreshing saved orders and payments...</p>
+      <div class="table-card">
+        <div class="empty-state" *ngIf="!checkoutHistoryLoading() && !checkoutHistoryError() && orders().length === 0">
+          <h3>No orders found</h3>
+        </div>
+        <article class="checkout-history-card" *ngFor="let order of orders()">
+          <div class="order-row checkout-order-row">
+            <img class="checkout-order-image"
+                 [src]="orderDishImage(order)"
+                 [alt]="orderDishAlt(order)"
+                 width="64" height="64"
+                 loading="lazy" decoding="async"
+                 (error)="onOrderDishImageError($event, order)">
+            <div class="order-details">
+              <strong>Order #{{ order.orderNumber || order.id }}</strong>
+              <small>{{ parseDate(order.orderDate || order.createdAt) | date:'dd MMM yyyy, hh:mm a':'+0530' }}</small>
+            </div>
+            <span class="status-pill">{{ order.status || 'Placed' }}</span>
+            <strong>₹{{ (order.totalAmount || order.total || 0) | number:'1.2-2' }}</strong>
+          </div>
+          <div class="delivery-otp-box" *ngIf="isAdvanceCheckout(order) && order.status === 'OUT_FOR_DELIVERY'">
+            <h4>Delivery verification OTP</h4>
+            <button type="button" class="outline-action" [disabled]="deliveryOtpBusy()[checkoutId(order)] || checkoutHistoryLoading()" (click)="loadDeliveryOtp(order)">{{ deliveryOtpBusy()[checkoutId(order)] ? 'Checking...' : 'Show / Refresh Delivery OTP' }}</button>
+            <ng-container *ngIf="deliveryOtp()[checkoutId(order)] as delivery">
+              <p *ngIf="delivery.otpVerified">Delivery OTP verified.</p>
+              <ng-container *ngIf="delivery.otpAvailable && !delivery.otpVerified && delivery.otp">
+                <strong class="delivery-otp-code">{{ delivery.otp }}</strong>
+                <p>Choose online or cash payment before sharing this code. Share it only when receiving your order. Valid for up to 15 minutes. If it expires or five incorrect attempts are made, select Show / Refresh Delivery OTP for a new code.</p>
+              </ng-container>
+              <p *ngIf="!delivery.otpAvailable && !delivery.otpVerified">OTP is available when your delivery partner arrives.</p>
+            </ng-container>
+            <p role="alert" *ngIf="deliveryOtpError()[checkoutId(order)]">{{ deliveryOtpError()[checkoutId(order)] }}</p>
+          </div>
+          <ng-container *ngIf="isAdvanceCheckout(order)">
+            <div class="checkout-advance-box checkout-history-payment" *ngIf="paymentView(order) as payment">
+              <p class="checkout-payment-label">{{ payment.label }}</p>
+              <div class="checkout-payment-grid">
+                <div><span>Required advance</span><strong>{{ payment.advance === null ? '—' : ('₹' + (payment.advance | number:'1.2-2')) }}</strong></div>
+                <div><span>Amount paid</span><strong>{{ payment.paid === null ? '—' : ('₹' + (payment.paid | number:'1.2-2')) }}</strong></div>
+                <div><span>Outstanding bill</span><strong>{{ payment.balance === null ? '—' : ('₹' + (payment.balance | number:'1.2-2')) }}</strong></div>
+              </div>
+              <button type="button" class="primary-button"
+                *ngIf="payment.canPay && !hasPendingCheckoutVerification(order)"
+                [disabled]="checkoutHistoryLoading() || checkoutPaymentBusy() !== null || checkoutSubmitting() || diningPaymentPending()"
+                (click)="payCheckoutAdvance(order)">
+                {{ checkoutPaymentBusy() === checkoutId(order) ? 'Processing...' : ('Pay 50% Advance — ₹' + (payment.advance | number:'1.2-2')) }}
+              </button>
+              <button type="button" class="primary-button"
+                *ngIf="canPayCheckoutBalance(order) && !hasPendingCheckoutVerification(order)"
+                [disabled]="checkoutHistoryLoading() || checkoutPaymentBusy() !== null || checkoutSubmitting() || diningPaymentPending()"
+                (click)="payCheckoutAdvance(order, true)">
+                {{ checkoutPaymentBusy() === checkoutId(order) ? 'Processing...' : ((payment.label === 'Online balance pending · resume payment' ? 'Resume online payment — ₹' : 'Pay Remaining Balance Online — ₹') + (payment.balance | number:'1.2-2')) }}
+              </button>
+              <p class="form-note" *ngIf="order.status === 'OUT_FOR_DELIVERY' && payment.label === 'Advance verified · balance due on delivery'">
+                At arrival, select Show / Refresh Delivery OTP to unlock online balance payment, or pay cash to the rider.
+              </p>
+              <p class="form-note" *ngIf="payment.label === 'Online balance pending · resume payment'">
+                Do not pay cash. Refresh delivery OTP and resume the same payment if the window was closed.
+              </p>
+              <p class="form-note" *ngIf="payment.label === 'Fully paid' && order.status === 'OUT_FOR_DELIVERY'">
+                No cash due. Share the handover OTP when receiving the order.
+              </p>
+              <button type="button" class="primary-button"
+                *ngIf="hasPendingCheckoutVerification(order)"
+                [disabled]="checkoutHistoryLoading() || checkoutPaymentBusy() !== null || diningPaymentPending()"
+                (click)="retryCheckoutVerification(order)">Retry Verification (no new charge)</button>
+              <p class="form-note" *ngIf="payment.canPay">The rest of the bill is payable on delivery. Do not create a duplicate order if the payment window closes.</p>
+            </div>
+          </ng-container>
+        </article>
+      </div>
+    </section>
+
+    <!-- SAVED ADDRESSES -->
+    <section class="section-block page-section"
+      *ngIf="tab === 'addresses'">
+
+      <div class="section-heading">
+        <h2>Saved Addresses</h2>
+      </div>
+
+      <div class="form-card">
+        <h3>Add a New Address</h3>
+
+        <div class="form-grid">
+          <label>
+            Address Label
+            <input [(ngModel)]="newAddress.label" placeholder="Home / Work">
+          </label>
+
+          <label>
+            Street Address
+            <input [(ngModel)]="newAddress.line1" placeholder="Enter address">
+          </label>
+
+          <label>
+            City
+            <input [(ngModel)]="newAddress.city" placeholder="Enter city">
+          </label>
+
+          <label>
+            State
+            <input [(ngModel)]="newAddress.state" placeholder="Enter state">
+          </label>
+
+          <label>
+            PIN Code
+            <input [(ngModel)]="newAddress.pincode"
+              maxlength="6" placeholder="Enter PIN code">
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="newAddress.isDefault">
+            Set as default address
+          </label>
+        </div>
+
+        <button type="button" class="primary-button" (click)="createAddress()">
+          + Add Address
+        </button>
+      </div>
+
+      <div class="address-grid">
+        <article class="address-card" *ngFor="let address of addresses()">
+          <span *ngIf="address.defaultAddress" class="default-badge">
+            Default
+          </span>
+
+          <h3>{{ address.addressType || 'Delivery Address' }}</h3>
+          <p>{{ address.addressLine1 }}</p>
+          <p *ngIf="address.addressLine2">{{ address.addressLine2 }}</p>
+          <p>{{ address.city }}, {{ address.state }}</p>
+          <p>{{ address.pincode }}, {{ address.country }}</p>
+
+          <div class="card-actions">
+            <button type="button" *ngIf="!address.defaultAddress"
+              (click)="setDefault(address.id)">
+              Set Default
+            </button>
+
+            <button type="button" class="danger-link"
+              (click)="removeAddress(address.id)">
+              Delete
+            </button>
+          </div>
+        </article>
+
+        <div class="empty-state" *ngIf="addresses().length === 0">
+          <h3>No saved addresses</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAVOURITES -->
+    <section class="section-block page-section" *ngIf="tab === 'favourites'">
+      <div class="section-heading">
+        <div>
+          <h2>My Favourites</h2>
+          <p>Your favourite dishes, saved for your next order.</p>
+        </div>
+        <button type="button" class="text-button" (click)="openMenu()">Explore Menu →</button>
+      </div>
+
+
+      <div class="table-card">
+        <h3>Favourite Foods</h3>
+        <div class="saved-item saved-dish-row" *ngFor="let dish of favouriteDishes()">
+          <img class="saved-dish-image" [src]="dish.image" [alt]="dish.name"
+            loading="lazy" (error)="onDishImageError($event)">
+          <div class="saved-dish-info">
+            <strong>{{ dish.name }}</strong>
+            <small *ngIf="dish.category">{{ dish.category }}</small>
+            <small class="saved-dish-status" [class.status-ready]="dish.available">{{ dish.status }}</small>
+          </div>
+          <strong class="saved-dish-price" *ngIf="dish.price !== null">₹{{ dish.price | number:'1.2-2' }}</strong>
+          <button type="button" class="danger-link"
+            [disabled]="dish.recordId == null || favouritePending()"
+            (click)="removeFav(dish.recordId)">Remove</button>
+        </div>
+        <div class="empty-state" *ngIf="favourites().length === 0">
+          <span>♡</span>
+          <h3>No favourite dishes yet</h3>
+          <p>Add dishes you love and find them here.</p>
+          <button type="button" class="primary-button" (click)="openMenu()">Explore Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WISHLIST -->
+    <section class="section-block page-section" *ngIf="tab === 'wishlist'">
+      <div class="section-heading">
+        <div>
+          <h2>My Wishlist</h2>
+          <p>Keep track of dishes you want to try later.</p>
+        </div>
+        <button type="button" class="text-button" (click)="openMenu()">Explore Menu →</button>
+      </div>
+
+
+      <div class="table-card">
+        <h3>Saved for Later</h3>
+        <div class="saved-item saved-dish-row" *ngFor="let dish of wishlistDishes()">
+          <img class="saved-dish-image" [src]="dish.image" [alt]="dish.name"
+            loading="lazy" (error)="onDishImageError($event)">
+          <div class="saved-dish-info">
+            <strong>{{ dish.name }}</strong>
+            <small *ngIf="dish.category">{{ dish.category }}</small>
+            <small class="saved-dish-status" [class.status-ready]="dish.available">{{ dish.status }}</small>
+          </div>
+          <strong class="saved-dish-price" *ngIf="dish.price !== null">₹{{ dish.price | number:'1.2-2' }}</strong>
+          <button type="button" class="danger-link"
+            [disabled]="dish.recordId == null || menuActionPending()"
+            (click)="removeWish(dish.recordId)">Remove</button>
+        </div>
+        <div class="empty-state" *ngIf="wishlist().length === 0">
+          <span>♧</span>
+          <h3>Your wishlist is empty</h3>
+          <p>Save dishes here to explore them later.</p>
+          <button type="button" class="primary-button" (click)="openMenu()">Explore Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOYALTY & REWARDS -->
+    <section class="section-block page-section rewards-page" *ngIf="tab === 'rewards'">
+
+      <div class="section-heading">
+        <div>
+          <h2>Loyalty &amp; Rewards</h2>
+          <p>View your Godavari's Kitchen rewards balance.</p>
+        </div>
+      </div>
+
+      <div class="reward-card">
+        <span>GODAVARI REWARDS</span>
+        <h2>{{ loyaltyLoadError() || loyaltyPoints() === null ? '—' : loyaltyPoints() }}</h2>
+        <p>Your available loyalty points</p>
+        <p *ngIf="loyaltyLoading()" role="status">Checking your rewards…</p>
+        <p *ngIf="loyaltyLoadError()" role="alert">Loyalty balance could not be verified. Please refresh.</p>
+      </div>
+
+      <div class="reward-summary-grid" *ngIf="!loyaltyLoading() && !loyaltyLoadError() && loyalty() as rewards">
+        <div class="reward-summary-box">
+          <span>Total earned</span>
+          <strong>{{ rewards.totalPoints ?? '—' }}</strong>
+        </div>
+        <div class="reward-summary-box">
+          <span>Redeemed points</span>
+          <strong>{{ rewards.redeemedPoints ?? '—' }}</strong>
+        </div>
+        <div class="reward-summary-box">
+          <span>Membership tier</span>
+          <strong>{{ rewards.tier ?? '—' }}</strong>
+        </div>
+      </div>
+      <div class="table-card reward-policy" *ngIf="loyalty()?.rupeesPerDiningPoint != null && !loyaltyLoadError() && !loyaltyLoading()">
+        <h3>How you earn rewards</h3>
+        <p>Earn 1 point for every ₹{{ loyalty()?.rupeesPerDiningPoint }} of food subtotal before GST, after your dining order is completed and fully paid.</p>
+        <p>Advance-only, unpaid, cancelled or refunded dining orders do not earn points. Your balance is updated from verified restaurant payment records.</p>
+        <p>Redemption is not currently available.</p>
+      </div>
+    </section>
+
+    <!-- PAYMENTS AND INVOICES -->
+    <ng-container *ngIf="tab === 'payments' || tab === 'invoices'">
+      <div class="form-card payment-routing-note" *ngIf="tab === 'payments'">
+        <h3>Order Payments</h3>
+        <p>Pay or resume an online order's 50% advance from My Orders. For dining, use the verified payment controls on Reservations. Payment history is available below.</p>
+        <button type="button" class="primary-button" (click)="selectTab('history')">View Online Orders</button>
+        <button type="button" class="outline-action" (click)="openReservations()">View Dining Orders</button>
+      </div>
+      <!-- Change of refresh key remounts the existing component and reloads its API data. -->
+      <app-payment-invoice *ngFor="let refreshKey of [paymentRefresh()]"
+        [view]="tab === 'invoices' ? 'invoices' : 'payments'"
+        [customerOrders]="tab === 'invoices' ? orders() : []">
+      </app-payment-invoice>
+    </ng-container>
+
+    <!-- NOTIFICATIONS -->
+    <section class="section-block page-section"
+      *ngIf="tab === 'notifications'">
+
+      <div class="section-heading">
+        <h2>Notifications & Activity</h2>
+      </div>
+
+      <div class="form-card">
+        <h3>Notification Preferences</h3>
+
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="notifPrefs.email">
+          Email Notifications
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="notifPrefs.whatsapp">
+          WhatsApp Notifications
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="notifPrefs.promos">
+          Promotional Offers
+        </label>
+
+        <button type="button" class="primary-button" (click)="saveNotifPrefs()">
+          Save Preferences
+        </button>
+      </div>
+
+      <div class="table-card">
+        <h3>Recent Account Activity</h3>
+
+        <div class="activity-row" *ngFor="let item of timeline()">
+          <span class="activity-dot"></span>
+          <div>
+            <strong>{{ item.description || item.title || 'Account activity' }}</strong>
+            <small>{{ parseDate(item.createdAt) | date:'dd MMM yyyy, hh:mm a':'+0530' }}</small>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="timeline().length === 0">
+          <p>No recent activity available.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="section-block page-section" *ngIf="tab === 'reviews'">
+      <div class="section-heading">
+        <div>
+          <h2>My Reviews</h2>
+          <p>Your feedback helps us serve you better.</p>
+        </div>
+      </div>
+      <div class="form-card" id="review-form" *ngIf="!reviews().length || editingReviewId">
+        <h3>{{ editingReviewId ? 'Update your review' : 'Share your experience' }}</h3>
+        <label>Rating <select [(ngModel)]="reviewRating"><option *ngFor="let score of [1,2,3,4,5]" [ngValue]="score">{{ score }} / 5</option></select></label>
+        <label>Comments <textarea maxlength="1000" rows="3" [(ngModel)]="reviewComments" placeholder="Tell us about your dining experience"></textarea></label>
+        <button class="primary-button" type="button" [disabled]="reviewSubmitting()" (click)="saveReview()">{{ reviewSubmitting() ? 'Saving...' : (editingReviewId ? 'Update Review' : 'Submit Review') }}</button>
+        <button *ngIf="editingReviewId" type="button" class="outline-action" (click)="resetReview()">Cancel Edit</button>
+      </div>
+      <div class="table-card">
+        <h3>My restaurant reviews</h3>
+        <p *ngIf="!reviews().length">No reviews yet.</p>
+        <div class="order-row" *ngFor="let review of reviews()"><div class="order-details"><strong>{{ review.rating }} / 5 stars</strong><p>{{ review.comments }}</p><small>{{ parseDate(review.createdAt) | date:'dd MMM yyyy, hh:mm a':'+0530' }}</small></div><span class="status-pill">{{ review.status }}</span><button type="button" class="outline-action" (click)="editReview(review)">Edit</button></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER SUPPORT -->
+    <section class="section-block page-section" *ngIf="tab === 'support'">
+      <div class="section-heading">
+        <div>
+          <h2>Customer Support</h2>
+          <p>Tell us how we can help with your dining experience.</p>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3>Create a Support Request</h3>
+        <label>
+          Subject
+          <input type="text" [(ngModel)]="ticketForm.subject"
+            placeholder="What do you need help with?">
+        </label>
+        <label>
+          Message
+          <textarea rows="4" [(ngModel)]="ticketForm.message"
+            placeholder="Describe your issue"></textarea>
+        </label>
+        <button type="button" class="primary-button" (click)="submitTicket()">
+          Submit Request
+        </button>
+      </div>
+      <div class="table-card">
+        <h3>Your Support Requests</h3>
+        <div class="order-row" *ngFor="let ticket of tickets()">
+          <div class="order-details">
+            <strong>{{ ticket.subject || ticket.title || 'Support request' }}</strong>
+            <small>{{ parseDate(ticket.createdAt) | date:'dd MMM yyyy, hh:mm a':'+0530' }}</small>
+          </div>
+          <span class="status-pill">{{ ticket.status || 'Submitted' }}</span>
+        </div>
+        <div class="empty-state" *ngIf="tickets().length === 0">
+          <h3>No support requests yet</h3>
+          <p>Your submitted requests will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY PROFILE -->
+    <section class="section-block page-section" *ngIf="tab === 'profile'">
+
+      <div class="section-heading">
+        <h2>My Profile</h2>
+      </div>
+
+      <div class="form-card">
+        <h3>Personal Information</h3>
+
+        <div class="form-grid">
+          <label>
+            Full Name
+            <input [(ngModel)]="editProfile.fullName">
+          </label>
+
+          <label>
+            Email
+            <input type="email" [(ngModel)]="editProfile.email">
+          </label>
+
+          <label>
+            Mobile Number
+            <input [(ngModel)]="editProfile.phone">
+          </label>
+        </div>
+
+        <button type="button" class="primary-button" (click)="saveProfile()">
+          Save Profile
+        </button>
+      </div>
+
+      <div class="form-card">
+        <h3>Dining Preferences</h3>
+
+        <label for="preferenceType">Preference Type</label>
+        <select id="preferenceType" [(ngModel)]="savedPrefs.preferenceType">
+          <option value="DIETARY">Dietary Preference</option>
+          <option value="SEATING">Seating Preference</option>
+          <option value="PAYMENT">Payment Preference</option>
+        </select>
+
+        <label for="preferenceValue">Preference Value</label>
+        <input id="preferenceValue" type="text"
+          [(ngModel)]="savedPrefs.preferenceValue"
+          placeholder="Enter your preference">
+
+        <button type="button" class="primary-button"
+          (click)="saveSavedPrefs()">
+          Save Preference
+        </button>
+      </div>
+
+      <div class="form-card danger-card">
+        <h3>Deactivate Account</h3>
+
+        <label>
+          Reason (optional)
+          <textarea [(ngModel)]="deactivateReason"
+            placeholder="Tell us why you are leaving"></textarea>
+        </label>
+
+        <button type="button" class="danger-button" (click)="deactivate()">
+          Deactivate My Account
+        </button>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="dashboard-footer" *ngIf="tab !== 'overview'">
+      <strong>Godavari's Kitchen</strong>
+      <p>Authentic Flavors. Delivered with Love.</p>
+      <span>© 2026 Godavari's Kitchen. All rights reserved.</span>
+    </footer>
+
+  </main>
+</div>

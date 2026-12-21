@@ -1,0 +1,92 @@
+<section class="dashboard">
+  <section class="welcome">
+    <div class="welcome-copy">
+      <p class="eyebrow">GODAVARI’S KITCHEN · ADMIN PORTAL</p>
+      <h1>Welcome back, <span>{{name}}!</span></h1>
+      <p>Manage your restaurant operations, menu and business performance.</p>
+      <div class="hero-actions"><a routerLink="/admin/orders">Manage Orders →</a><a class="outline" routerLink="/admin/menu-management">Manage Menu →</a></div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 400 180" aria-hidden="true">
+      <defs><linearGradient id="screen" x2="1" y2="1"><stop stop-color="#fdf5df"/><stop offset="1" stop-color="#c8d8bb"/></linearGradient></defs>
+      <circle cx="258" cy="85" r="118" fill="#f5d48e" opacity=".07"/>
+      <circle cx="258" cy="85" r="98" fill="none" stroke="#e6bf73" opacity=".23"/>
+      <path d="M10 157H390" stroke="#e6bf73" opacity=".4"/>
+      <rect x="80" y="19" width="224" height="132" rx="10" fill="#103a2a" stroke="#d9b568" stroke-width="2"/>
+      <rect x="89" y="29" width="206" height="113" rx="4" fill="url(#screen)"/>
+      <rect x="100" y="40" width="46" height="90" rx="4" fill="#164c35"/>
+      <g fill="#e8cd97"><rect x="106" y="49" width="27" height="4" rx="2"/><rect x="106" y="61" width="30" height="3" rx="1"/><rect x="106" y="71" width="24" height="3" rx="1"/><rect x="106" y="81" width="28" height="3" rx="1"/></g>
+      <g fill="#fffaf0" stroke="#d2d8bf"><rect x="154" y="40" width="40" height="22" rx="4"/><rect x="198" y="40" width="40" height="22" rx="4"/><rect x="242" y="40" width="43" height="22" rx="4"/><rect x="154" y="69" width="131" height="61" rx="4"/></g>
+      <g stroke="#c1cbb4" stroke-width="1"><path d="M163 82H277M163 99H277M163 116H277"/></g>
+      <path d="M163 115L183 104L202 109L221 89L241 96L260 78L277 84" fill="none" stroke="#33844e" stroke-width="3"/>
+      <g fill="#b08028"><rect x="161" y="48" width="23" height="6" rx="2"/><rect x="205" y="48" width="25" height="6" rx="2"/><rect x="249" y="48" width="28" height="6" rx="2"/></g>
+      <path d="M65 150H319L336 159Q335 165 326 165H58Q47 165 47 159Z" fill="#d5b16b"/>
+      <g transform="translate(305 50) rotate(8)"><rect width="68" height="103" rx="6" fill="#a77d43"/><rect x="5" y="6" width="58" height="91" rx="4" fill="#fff6df"/><rect x="20" y="0" width="28" height="12" rx="4" fill="#d6b66a"/><g stroke="#39754a" stroke-width="2" fill="none"><path d="M13 28l4 4 7-8M13 46l4 4 7-8M13 64l4 4 7-8"/></g><g stroke="#a6a992"><path d="M29 29H54M29 47H54M29 65H54M13 83H54"/></g></g>
+      <path d="M53 26l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM357 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f5d48e"/>
+    </svg>
+  </section>
+
+  <div class="toolbar">
+    <div><h2>Business overview</h2><small>Checkout orders, reservations and recorded payments</small></div>
+    <div class="tools"><label>Period <select [(ngModel)]="range" (ngModelChange)="refresh()"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="year">This year</option></select></label><button type="button" (click)="refresh()" [disabled]="loading()">↻ Refresh</button></div>
+  </div>
+  <div *ngIf="loading()" class="feedback" role="status">Loading live dashboard data…</div>
+  <div *ngIf="error()" class="feedback error" role="alert">{{error()}} <button (click)="refresh()">Retry</button></div>
+  <ng-container *ngIf="data() as d">
+    <section class="kpis" aria-label="Business summary">
+      <article><span class="kpi-icon sage">♙</span><div><small>Total Customers</small><strong>{{count.format(d.customers)}}</strong><small>All registered customers</small></div></article>
+      <article><span class="kpi-icon peach">▣</span><div><small>Checkout Orders</small><strong>{{count.format(d.orders)}}</strong><small>Selected period</small></div></article>
+      <article><span class="kpi-icon peach">▦</span><div><small>Reservations</small><strong>{{count.format(d.reservations)}}</strong><small>By reservation date</small></div></article>
+      <article><span class="kpi-icon gold">₹</span><div><small>Recorded Net Payments</small><strong>{{money.format(d.revenue)}}</strong><small>Live gateway + offline ledger</small></div></article>
+    </section>
+    <div class="meta">Last refreshed {{d.asOf | date:'dd MMM, hh:mm a':'+0530'}} IST · Test payments excluded: {{money.format(d.testRevenue)}}</div>
+  </ng-container>
+
+  <section class="quick"><h2>Quick actions</h2><div class="quick-grid"><a *ngFor="let q of quick" [routerLink]="['/admin',q.path]"><span>{{q.icon}}</span><strong>{{q.label}}</strong><b>→</b></a></div></section>
+
+  <ng-container *ngIf="data() as d">
+    <section class="analytics">
+      <article class="panel">
+        <div class="heading"><h2>Revenue overview</h2><span class="pill">Recorded net payments</span></div>
+        <svg class="chart" viewBox="0 0 700 190" role="img" aria-label="Daily recorded net payments">
+          <g *ngFor="let tick of chart().ticks"><line x1="75" x2="672" [attr.y1]="tick.y" [attr.y2]="tick.y" stroke="#e5ded1"/><text x="70" [attr.y]="tick.y+3" text-anchor="end" font-size="9" fill="#526553">{{tick.value | number:'1.0-0'}}</text></g>
+          <line x1="75" x2="672" [attr.y1]="chart().zero" [attr.y2]="chart().zero" stroke="#b4bdaf"/>
+          <polyline [attr.points]="chart().line" fill="none" stroke="#36834b" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle *ngFor="let p of chart().coords" [attr.cx]="p.x" [attr.cy]="p.y" r="2" fill="#36834b"><title>{{p.date}}: {{money.format(p.amount)}}</title></circle>
+          <text *ngFor="let p of chart().labels" [attr.x]="p.x" y="183" text-anchor="middle" font-size="10" fill="#566355">{{(p.date + 'T00:00:00Z') | date:'dd MMM':'UTC'}}</text>
+        </svg>
+        <p class="note">INR · refunds attributed to the original payment date. Test gateway transactions excluded. Not a bank reconciliation.</p>
+      </article>
+      <article class="panel">
+        <div class="heading"><h2>Orders by status</h2><a routerLink="/admin/orders">View all →</a></div>
+        <div class="status-body"><div class="donut" [style.background]="donut()"><div><strong>{{count.format(d.orders)}}</strong><small>Orders</small></div></div>
+          <div class="legend"><div *ngFor="let s of statuses()"><i [style.background]="s.color"></i><span>{{s.label}}</span><b>{{s.value}}</b><small>{{s.percent | number:'1.0-1'}}%</small></div></div>
+        </div>
+        <p class="note" *ngIf="!d.orders">No checkout orders in this period.</p>
+      </article>
+    </section>
+    <section class="bottom">
+      <article class="panel"><div class="heading"><h2>Recent orders</h2><a routerLink="/admin/orders">View all →</a></div>
+        <p class="note" *ngIf="!d.recentOrders.length">No orders in this period.</p>
+        <div class="list-row" *ngFor="let o of d.recentOrders">
+          <div class="thumb"><span>🍽</span><img *ngIf="image(o.dish,o.image) as src" [src]="src" alt="" (error)="hideBroken($event)"></div>
+          <div class="row-copy"><strong>{{o.number}}</strong><span>{{o.dish}}</span><small>{{o.date | date:'dd MMM, hh:mm a'}} · {{o.customer}}</small></div>
+          <div class="row-end"><strong>{{money.format(o.amount)}}</strong><small class="pill">{{humanize(o.status)}}</small></div>
+        </div>
+      </article>
+      <article class="panel"><div class="heading"><h2>Best-selling dishes</h2><a routerLink="/admin/menu-management">View menu →</a></div>
+        <p class="note" *ngIf="!d.bestSellers.length">No delivered order items in this period.</p>
+        <div class="list-row" *ngFor="let dish of d.bestSellers;index as i">
+          <div class="thumb"><span>🍽</span><img *ngIf="image(dish.name,dish.image) as src" [src]="src" alt="" (error)="hideBroken($event)"></div>
+          <div class="row-copy"><strong>{{dish.name}}</strong><small>{{dish.units}} units delivered</small></div><span class="rank">#{{i+1}}</span>
+        </div>
+      </article>
+      <article class="panel"><div class="heading"><h2>System health</h2><span class="pill">Last check</span></div>
+        <div class="health"><span>Dashboard API</span><strong class="ok">Responding</strong></div>
+        <div class="health"><span>Database queries</span><strong class="ok">Successful</strong></div>
+        <div class="health"><span>JVM uptime</span><strong>{{uptime(d.uptimeSeconds)}}</strong></div>
+        <div class="health"><span>Heap usage</span><strong>{{d.heapUsagePercent < 0 ? 'Unavailable' : d.heapUsagePercent+'%'}}</strong></div>
+        <div class="health"><span>Valid refresh sessions</span><strong>{{d.activeRefreshSessions}}</strong></div>
+      </article>
+    </section>
+  </ng-container>
+</section>

@@ -1,0 +1,113 @@
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 48 40" width="44" height="36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 24C1 26 1 9 12 10 14 1 26 0 30 8 43 4 49 21 36 24v11H12zM12 30h24"/></svg>
+      <strong>Godavari’s<br>Kitchen</strong><em>Authentic Flavors.<br>Delivered with Love.</em>
+    </div>
+    <nav aria-label="Manager navigation">
+      <button *ngFor="let section of sections" type="button" [class.active]="active===section" [attr.aria-current]="active===section?'page':null" (click)="open(section)">
+        <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path [attr.d]="icons[section]"/></svg>
+        <span>{{section}}</span>
+      </button>
+    </nav>
+    <button type="button" class="logout" (click)="logout()">↪ Sign out</button>
+  </aside>
+  <main>
+    <header class="top app-header">
+      <div class="heading"><svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 13h18M10 13v3h4v-3"/></svg><h1>{{active==='Dashboard'?'Manager Dashboard':active}}</h1></div>
+      <div class="header-actions"><button *ngIf="active!=='Dashboard'" type="button" class="outline header-refresh" (click)="backToDashboard()">← Back to Dashboard</button><button type="button" class="outline header-refresh" (click)="open('Orders','/analytics/kitchen-efficiency')">⌖ Restaurant operations</button><button type="button" class="outline header-refresh" [disabled]="refreshing||ticketBusy||exportBusy" (click)="refresh()">↻ Refresh</button>
+      <div class="menu-anchor"><button type="button" class="bell" aria-label="Operational shortcuts" [attr.aria-expanded]="alertsOpen" (click)="alertsOpen=!alertsOpen;profileOpen=false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 22h4"/></svg></button><div class="dropdown" *ngIf="alertsOpen"><strong>Operational shortcuts</strong><button type="button" (click)="open('Orders','/dashboard/pending-orders')">Pending orders</button><button type="button" (click)="open('Inventory')">Low-stock alerts</button><button type="button" (click)="open('Customers & Support','/support/tickets')">Support tickets</button></div></div>
+      <div class="menu-anchor"><button type="button" class="profile" [attr.aria-expanded]="profileOpen" (click)="profileOpen=!profileOpen;alertsOpen=false"><span class="avatar">M</span><span><b>Manager</b><small>Restaurant Manager</small></span><span>⌄</span></button><div class="dropdown" *ngIf="profileOpen"><button type="button" (click)="open('Settings')">Restaurant settings</button><button type="button" (click)="logout()">Sign out</button></div></div>
+      </div>
+    </header>
+    <section class="hero" *ngIf="active==='Dashboard'">
+      <div class="hero-copy"><span class="hero-eyebrow">MANAGER WORKSPACE · {{dashboardDate}}</span><h2>Welcome back, <span>Manager!</span></h2><p>Track operations, monitor orders, and manage your restaurant efficiently.</p><div class="hero-actions"><button type="button" (click)="open('Orders')">View orders →</button><button type="button" (click)="open('Reservations')">Reservations →</button></div></div>
+    </section>
+    <ng-container *ngIf="active==='Dashboard'">
+      <div class="overview-heading"><div><span class="section-kicker">RESTAURANT OVERVIEW</span><h2>Today at a glance</h2></div><div class="data-health" [class.has-errors]="dashboardFailed.length" role="status"><span class="health-dot"></span>{{dashboardLoaded}} / {{views.length}} data panels loaded <span *ngIf="refreshing"> · Loading…</span><span *ngIf="lastDashboardUpdate&&!refreshing"> · Checked {{lastDashboardUpdate | date:'hh:mm a':'+0530'}}</span></div></div>
+      <div class="dashboard-error" *ngIf="dashboardFailed.length" role="alert"><div><strong>{{dashboardFailed.length}} data panel(s) could not load</strong><details><summary>Show API messages</summary><ul><li *ngFor="let v of dashboardFailed">{{v.panel.title}}: {{v.error}}</li></ul></details></div><button class="outline" type="button" (click)="retryFailed()">Retry failed requests</button></div>
+      <div class="dashboard-cards">
+        <button type="button" class="stat-card" *ngFor="let card of cards; trackBy: trackCard" [ngClass]="card.tone" (click)="openCard(card)">
+          <span class="stat-icon"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="card.icon"/></svg></span>
+          <span class="stat-body"><span class="stat-label">{{card.label}}</span><strong>{{blockLoading(card.path)?'…':card.value}}</strong><small [class.error-note]="blockError(card.path)">{{blockError(card.path)?'Unable to load':card.note}}</small></span>
+        </button>
+      </div>
+      <div class="dashboard-charts">
+        <section class="chart-card revenue-card">
+          <div class="chart-header"><h2>Revenue Overview</h2><select aria-label="Revenue range" [ngModel]="trendRange" (ngModelChange)="changeTrend($event)" [disabled]="blockLoading('/analytics/revenue-trends')"><option value="7">Last 7 Days</option><option value="14">Last 14 Days</option><option value="30">Last 30 Days</option><option value="12M">Last 12 Months</option></select></div>
+          <p *ngIf="blockLoading('/analytics/revenue-trends')" class="chart-message">Loading revenue…</p>
+          <p *ngIf="blockError('/analytics/revenue-trends')" class="danger">{{blockError('/analytics/revenue-trends')}}</p>
+          <svg *ngIf="!blockLoading('/analytics/revenue-trends')&&!blockError('/analytics/revenue-trends')&&trendRows.length" class="revenue-svg" viewBox="0 0 540 190" role="img" aria-label="Order revenue over selected period">
+            <defs><linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0%" stop-color="#469fec" stop-opacity=".40"/><stop offset="100%" stop-color="#d9efff" stop-opacity=".25"/></linearGradient></defs>
+            <g *ngFor="let tickValue of axisTicks;let i=index"><line x1="54" x2="520" [attr.y1]="26+i*32" [attr.y2]="26+i*32" stroke="#e9edf2"/><text x="44" [attr.y]="30+i*32" text-anchor="end" class="axis">{{tick(tickValue)}}</text></g>
+            <polygon [attr.points]="areaPoints" fill="url(#revenueFill)"/>
+            <polyline [attr.points]="linePoints" fill="none" stroke="#087ace" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+            <g *ngFor="let p of plotted;let i=index; trackBy: trackIndex"><circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" fill="white" stroke="#087ace" stroke-width="2"><title>{{p.label}}: {{currency(p.value)}}</title></circle><text *ngIf="plotted.length<=7||i===0||i===plotted.length-1||i%plotLabelStep===0" [attr.x]="p.x" y="174" text-anchor="middle" class="axis">{{trendLabel(p.label)}}</text></g>
+          </svg>
+          <p *ngIf="!blockLoading('/analytics/revenue-trends')&&!blockError('/analytics/revenue-trends')&&!trendRows.length" class="chart-message">No revenue records.</p>
+          <small class="chart-foot">Non-cancelled order totals, as returned by the revenue trends API.</small>
+        </section>
+        <section class="chart-card best-card">
+          <div class="chart-header"><h2><span class="trophy">🏆</span> Top Selling Dishes</h2><select aria-label="Number of top dishes" [ngModel]="topLimit" (ngModelChange)="changeTop($event)" [disabled]="blockLoading('/analytics/top-selling-items')"><option value="3">Top 3</option><option value="5">Top 5</option><option value="10">Top 10</option></select></div>
+          <p *ngIf="blockLoading('/analytics/top-selling-items')" class="chart-message">Loading dishes…</p><p *ngIf="blockError('/analytics/top-selling-items')" class="danger">{{blockError('/analytics/top-selling-items')}}</p>
+          <div class="dish-list" *ngIf="!blockLoading('/analytics/top-selling-items')&&!blockError('/analytics/top-selling-items')"><button type="button" class="dish" *ngFor="let dish of bestDishes" (click)="detail('Dish performance',dish)">
+            <span class="dish-photo"><img *ngIf="dishImage(dish)" [src]="dishImage(dish)" [alt]="dish.itemName" (error)="$any($event.target).style.display='none'"><span class="dish-placeholder" aria-hidden="true">🍽</span></span>
+            <span class="dish-info"><b>{{dish.itemName}}</b><small>{{number(dish.unitsSold)}} units sold</small></span><strong>{{currency(dish.totalRevenue)}}</strong>
+          </button></div>
+          <p *ngIf="!blockLoading('/analytics/top-selling-items')&&!blockError('/analytics/top-selling-items')&&!bestDishes.length" class="chart-message">No dishes sold yet.</p>
+          <small class="chart-foot">All-time non-cancelled orders.</small>
+        </section>
+        <section class="chart-card status-card">
+          <div class="chart-header"><h2>◈ Order Status</h2><span class="subtle">Today</span></div>
+          <p *ngIf="blockError('/dashboard/daily-orders')" class="danger">{{blockError('/dashboard/daily-orders')}}</p>
+          <p *ngIf="blockLoading('/dashboard/daily-orders')" class="chart-message">Loading status…</p>
+          <div class="status-content" *ngIf="!blockLoading('/dashboard/daily-orders')&&!blockError('/dashboard/daily-orders')">
+            <div class="donut" [style.background]="donutGradient"><div><strong>{{statusTotal}}</strong><small>Orders</small></div></div>
+            <div class="legend"><div *ngFor="let item of statusRows; trackBy: trackStatus"><i [style.background]="item.color"></i><span>{{label(item.key)}}</span><b>{{item.count}} ({{percentage(item.count)}}%)</b></div><p *ngIf="!statusRows.length">No orders today.</p></div>
+          </div>
+        </section>
+      </div>
+    </ng-container>
+    <p class="read-only-note" *ngIf="active==='Menu Management'">View the current menu and dish performance. Menu creation, price updates and deletion remain in the Admin Portal.</p>
+    <p class="read-only-note" *ngIf="active==='Settings'">Public restaurant policies and configuration. System changes remain in the Admin Portal.</p>
+    <section class="panel" *ngFor="let v of detailViews">
+      <h2>{{v.panel.title}}</h2>
+      <form class="filters" *ngIf="v.panel.filters?.length" (ngSubmit)="filterForm.valid && load(v,true)" #filterForm="ngForm">
+        <ng-container *ngFor="let f of v.panel.filters"><label>{{f.label}}<ng-container *ngTemplateOutlet="control;context:{$implicit:f,model:v.filters}"></ng-container></label></ng-container>
+        <button type="submit" class="primary" [disabled]="v.loading||v.saving||ticketBusy||filterForm.invalid||!dateFiltersReady(v)">Apply filters / Load</button>
+      </form>
+      <div *ngIf="v.panel.exportReport" class="toolbar"><button type="button" class="primary" [disabled]="exportBusy||!dateFiltersReady(v)||v.loading" (click)="export(v,'PDF')">Export PDF</button><button type="button" class="outline" [disabled]="exportBusy||!dateFiltersReady(v)||v.loading" (click)="export(v,'CSV')">Export CSV</button></div>
+      <ng-container *ngTemplateOutlet="operationNotice;context:{$implicit:v,area:'export'}"></ng-container>
+      <p *ngIf="hasDateFilters(v)&&!v.data&&!v.loading&&!v.error" class="empty" role="status">Select the required date(s), then click Apply filters / Load.</p>
+      <p *ngIf="v.loading" role="status">Loading…</p><p *ngIf="v.error" class="danger" role="alert">{{v.error}} <button class="outline compact" type="button" (click)="load(v)" [disabled]="v.loading">Retry</button></p>
+      <div [id]="id(v)" class="result" *ngIf="v.data&&(!v.loading||v.reloading)">
+        <div class="metrics"><div class="metric" *ngFor="let entry of metrics(v.data); trackBy: trackEntry"><span>{{label(entry[0])}}</span><strong>{{format(entry[0],entry[1])}}</strong></div></div>
+        <div class="split" *ngFor="let entry of objects(v.data); trackBy: trackEntry"><h3>{{label(entry[0])}}</h3><div class="line" *ngFor="let item of $any(entry[1]) | keyvalue"><span>{{label($any(item.key))}}</span><b>{{format($any(item.key),item.value)}}</b></div></div>
+        <ng-container *ngFor="let entry of arrays(v.data); trackBy: trackEntry">
+          <h3>{{label(entry[0])}}</h3><p *ngIf="!entry[1].length" class="empty">No records found.</p>
+          <div *ngIf="entry[0]===v.panel.chart" class="chart"><div class="barrow" *ngFor="let r of entry[1]"><span>{{r.label||r.itemName||r.timeSlot}}</span><div class="track"><div [style.width.%]="chartWidth(entry[1],r)"></div></div><b>{{format(r.itemName||r.timeSlot?'count':'revenue',chartValue(r))}}</b></div></div>
+          <ng-container *ngIf="entry[1].length&&columns(entry[1]).length; else simpleList">
+            <input aria-label="Search records" placeholder="Search records" [(ngModel)]="v.search" (ngModelChange)="v.page=0">
+            <div class="table-wrap"><table><thead><tr><th *ngFor="let k of columns(entry[1])">{{label(k)}}</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let r of visibleRows(v,entry[1])"><td *ngFor="let k of columns(entry[1])">{{format(k,r[k])}}</td><td><button type="button" class="outline compact" (click)="detail(label(entry[0]),r)">Details</button> <button type="button" *ngIf="entry[0]==='tickets'" class="outline compact" (click)="editTicket(v,r)" [disabled]="ticketBusy||v.loading">Update</button></td></tr></tbody></table></div>
+            <div class="pager"><span>{{rows(v,entry[1]).length}} records</span><button type="button" class="outline" [disabled]="v.page===0" (click)="v.page=v.page-1">Previous</button><button type="button" class="outline" [disabled]="(v.page+1)*10>=rows(v,entry[1]).length" (click)="v.page=v.page+1">Next</button></div>
+          </ng-container><ng-template #simpleList><ul *ngIf="entry[1].length"><li *ngFor="let r of entry[1]">{{r}}</li></ul></ng-template>
+        </ng-container>
+      </div>
+      <ng-container *ngTemplateOutlet="operationNotice;context:{$implicit:v,area:'table'}"></ng-container>
+      <form *ngIf="v.panel.form" class="entry-form" (ngSubmit)="entryForm.valid && save(v)" #entryForm="ngForm">
+        <h3>{{v.panel.formTitle}}</h3><div class="form-grid"><label *ngFor="let f of v.panel.form">{{f.label}}<ng-container *ngTemplateOutlet="control;context:{$implicit:f,model:v.form}"></ng-container></label></div>
+        <button type="submit" class="primary" [disabled]="v.saving||v.loading||ticketBusy||entryForm.invalid">{{v.saving?'Saving…':'Save'}}</button>
+        <ng-container *ngTemplateOutlet="operationNotice;context:{$implicit:v,area:'form'}"></ng-container>
+      </form>
+    </section>
+    <footer>Godavari’s Kitchen · Authentic flavors. Delivered with love.</footer>
+  </main>
+</div>
+<ng-template #operationNotice let-v let-area="area">
+  <div *ngIf="v.notices[area] as notice" [id]="noticeId(v,area)" class="notice" [class.danger]="notice.error" [attr.role]="notice.error?'alert':'status'">
+    <span>{{notice.message}}</span><button type="button" aria-label="Dismiss message" (click)="clearNotice(v,area)">×</button>
+  </div>
+</ng-template>
+<ng-template #control let-f let-model="model"><select *ngIf="f.type==='select'" [(ngModel)]="model[f.key]" [name]="f.key" [required]="f.required"><option value="" *ngIf="!f.required">All / Select</option><option *ngFor="let o of f.options" [value]="o">{{label(o)}}</option></select><textarea *ngIf="f.type==='textarea'" [(ngModel)]="model[f.key]" [name]="f.key" [required]="f.required"></textarea><input *ngIf="f.type!=='select'&&f.type!=='textarea'" [type]="f.type||'text'" [(ngModel)]="model[f.key]" [name]="f.key" [required]="f.required" [attr.min]="f.min??null" [attr.max]="f.max??null" [attr.step]="f.type==='number'?'any':null"></ng-template>
+<div class="overlay" *ngIf="selected"><section class="dialog" role="dialog" aria-modal="true"><div class="top"><h2>{{selectedTitle}}</h2><button type="button" class="outline" (click)="selected=null">Close</button></div><div class="line" *ngFor="let e of selected | keyvalue"><span>{{label($any(e.key))}}</span><b>{{format($any(e.key),e.value)}}</b></div></section></div>
+<div class="overlay" *ngIf="ticket"><form class="dialog" role="dialog" aria-modal="true" (ngSubmit)="updateTicket()"><div class="top"><h2>Update ticket #{{ticket.id}}</h2><button type="button" class="outline" (click)="closeTicket()" [disabled]="ticketBusy">Close</button></div><label>Status<select name="status" [(ngModel)]="ticketForm.status" required><option *ngFor="let s of ticketStatuses" [value]="s">{{label(s)}}</option></select></label><label>Assigned to<input name="assignedTo" [(ngModel)]="ticketForm.assignedTo"></label><label>Resolution notes<textarea name="resolutionNotes" [(ngModel)]="ticketForm.resolutionNotes"></textarea></label><button type="submit" class="primary" [disabled]="ticketBusy||!ticketForm.status">{{ticketBusy?'Updating…':'Update ticket'}}</button><div *ngIf="ticketError" class="notice danger" role="alert"><span>{{ticketError}}</span><button type="button" aria-label="Dismiss error" (click)="ticketError=''">×</button></div></form></div>

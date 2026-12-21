@@ -1,0 +1,1880 @@
+<section class="orders-page">
+
+  <!-- PAGE HEADER -->
+
+  <header class="orders-heading">
+    <div>
+      <div class="crumb">
+        <a routerLink="/admin/dashboard">Dashboard</a>
+        / Orders
+      </div>
+
+      <p class="eyebrow">
+        GODAVARI’S KITCHEN · ADMIN PORTAL
+      </p>
+
+      <h1>Orders Management</h1>
+
+      <p>
+        Review checkout orders and manage their
+        fulfillment from one place.
+      </p>
+    </div>
+
+    <div class="actions">
+      <a
+        routerLink="/admin/dashboard"
+        class="secondary">
+        ← Back to Dashboard
+      </a>
+
+      <button
+        class="secondary"
+        type="button"
+        (click)="refreshOrders()"
+        [disabled]="loading() || saving() || detailLoading()">
+        ↻ Refresh orders
+      </button>
+    </div>
+  </header>
+
+  <!-- SUMMARY CARDS -->
+
+  <div class="summary" aria-label="Order summary">
+
+    <button
+      *ngFor="let card of cards()"
+      type="button"
+      class="stat"
+      (click)="filterStatus(card.status)"
+      [class.selected]="selectedStatus() === card.status"
+      [attr.aria-pressed]="selectedStatus() === card.status"
+      [disabled]="loading() || saving()">
+
+      <span
+        class="stat-icon"
+        [ngClass]="card.tone"
+        aria-hidden="true">
+        {{ card.icon }}
+      </span>
+
+      <span>
+        <small>{{ card.title }}</small>
+
+        <strong>
+          {{ pageData() ? card.value : '—' }}
+        </strong>
+      </span>
+
+      <span class="stat-arrow" aria-hidden="true">
+        →
+      </span>
+
+    </button>
+  </div>
+
+  <!-- FULFILLMENT INFORMATION -->
+
+  <div class="notice">
+    <strong>Fulfillment controls</strong>
+
+    <span>
+      New delivery orders require a verified 50%
+      online advance before confirmation.
+      Confirmed orders are prepared and packed
+      in Kitchen Management.
+      Ready orders can be assigned to an available
+      delivery partner after server validation.
+      The remaining balance is payable on delivery.
+      Legacy COD orders retain their existing workflow.
+    </span>
+  </div>
+
+  <!-- SELECTED ORDER DETAILS -->
+
+  <section
+    class="panel detail"
+    id="order-detail"
+    tabindex="-1"
+    *ngIf="selectedId() !== null"
+    aria-label="Selected order">
+
+    <div class="panel-heading">
+
+      <div>
+        <p class="eyebrow">ORDER DETAILS</p>
+
+        <h2>
+          {{ detail()?.order?.number || 'Order details' }}
+        </h2>
+      </div>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="retryDetail()"
+          [disabled]="detailLoading() || saving()">
+          ↻ Refresh details
+        </button>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="close()"
+          [disabled]="saving()">
+          Close
+        </button>
+
+      </div>
+    </div>
+
+    <p
+      class="success"
+      role="status"
+      *ngIf="success()">
+      {{ success() }}
+    </p>
+
+    <p
+      class="muted"
+      role="status"
+      *ngIf="detailLoading()">
+      Loading order details…
+    </p>
+
+    <p
+      class="error"
+      role="alert"
+      *ngIf="detailError()">
+      {{ detailError() }}
+    </p>
+
+    <ng-container *ngIf="detail() as d">
+
+      <!-- ORDER STATUS -->
+
+      <div class="detail-meta">
+
+        <span
+          class="status"
+          [attr.data-status]="d.order.status">
+          {{ humanize(d.order.status) }}
+        </span>
+
+        <span>
+          {{ d.order.date | date:'dd MMM yyyy, hh:mm a' }}
+        </span>
+
+        <strong>
+          {{ formatMoney(d.order.total) }}
+        </strong>
+
+      </div>
+
+      <!-- CUSTOMER AND PAYMENT DETAILS -->
+
+      <div class="detail-grid">
+
+        <article class="subpanel">
+
+          <h3>Customer & Delivery</h3>
+
+          <dl>
+            <dt>Customer</dt>
+            <dd>{{ d.order.customer }}</dd>
+
+            <dt>Email</dt>
+            <dd>{{ d.email || 'Not available' }}</dd>
+
+            <dt>Phone</dt>
+            <dd>{{ d.phone || 'Not available' }}</dd>
+
+            <dt>Delivery address</dt>
+            <dd>{{ d.address || 'Not recorded' }}</dd>
+
+            <dt>Delivery instructions</dt>
+            <dd>{{ d.deliveryInstructions || 'None' }}</dd>
+
+            <dt>Cooking instructions</dt>
+            <dd>{{ d.cookingInstructions || 'None' }}</dd>
+          </dl>
+
+        </article>
+
+        <!-- ORDER SUMMARY -->
+
+        <article class="subpanel">
+
+          <h3>Order Summary</h3>
+
+          <dl class="amounts">
+
+            <dt>Subtotal</dt>
+            <dd>{{ formatMoney(d.subtotal) }}</dd>
+
+            <dt>
+              Discount
+              {{ d.couponCode ? '(' + d.couponCode + ')' : '' }}
+            </dt>
+
+            <dd>{{ formatMoney(d.discount) }}</dd>
+
+            <dt>CGST</dt>
+            <dd>{{ formatMoney(d.cgst) }}</dd>
+
+            <dt>SGST</dt>
+            <dd>{{ formatMoney(d.sgst) }}</dd>
+
+            <dt>Total tax</dt>
+            <dd>{{ formatMoney(d.tax) }}</dd>
+
+            <dt>Delivery charge</dt>
+            <dd>{{ formatMoney(d.deliveryCharge) }}</dd>
+
+            <dt class="grand">Total</dt>
+
+            <dd class="grand">
+              {{ formatMoney(d.order.total) }}
+            </dd>
+
+            <dt>Payment method</dt>
+            <dd>{{ paymentMethodLabel(d.order) }}</dd>
+
+          </dl>
+
+          <!-- ADVANCE PAYMENT DETAILS -->
+
+          <ng-container
+            *ngIf="isAdvanceOrder(d.order.paymentMethod)">
+
+            <dl
+              class="amounts payment-details"
+              *ngIf="d.checkoutPayment as p">
+
+              <dt>Required online advance</dt>
+
+              <dd>
+                {{ formatMoney(p.requiredAdvanceAmount) }}
+              </dd>
+
+              <ng-container
+                *ngIf="p.paymentStatus !== 'RECONCILIATION_REQUIRED';
+                else reconcileRequired">
+
+                <dt>Recorded amount paid</dt>
+
+                <dd class="paid-amount">
+                  {{ formatMoney(p.amountPaid) }}
+                </dd>
+
+                <dt>Outstanding balance</dt>
+
+                <dd class="balance-amount">
+                  {{ formatMoney(p.balanceDue) }}
+                </dd>
+
+              </ng-container>
+
+              <ng-template #reconcileRequired>
+
+                <dt>Amounts paid / outstanding</dt>
+
+                <dd>Reconcile payment records</dd>
+
+              </ng-template>
+
+              <dt>Payment status</dt>
+
+              <dd>
+                <span
+                  class="payment-status"
+                  [attr.data-payment-status]="p.paymentStatus">
+                  {{ humanize(p.paymentStatus) }}
+                </span>
+              </dd>
+
+              <dt>Advance verification</dt>
+
+              <dd>
+                <span
+                  [class.verified-text]="
+                    p.advanceVerified &&
+                    p.paymentStatus !== 'RECONCILIATION_REQUIRED'
+                  ">
+                  {{ advanceStatus(p) }}
+                </span>
+              </dd>
+
+              <dt *ngIf="p.transactionId != null">
+                Transaction ID
+              </dt>
+
+              <dd *ngIf="p.transactionId != null">
+                #{{ p.transactionId }}
+              </dd>
+
+            </dl>
+
+            <p
+              class="payment-note"
+              *ngIf="!d.checkoutPayment">
+              Payment details unavailable.
+              Refresh order details.
+              Confirmation is disabled.
+            </p>
+
+          </ng-container>
+
+          <p
+            class="payment-note"
+            *ngIf="paymentDisplayNotice(d) as notice">
+            {{ notice }}
+          </p>
+
+        </article>
+
+      </div>
+
+      <!-- ORDERED ITEMS -->
+
+      <article class="subpanel">
+
+        <h3>
+          Ordered Items ({{ d.items.length }})
+        </h3>
+
+        <p
+          class="muted"
+          *ngIf="!d.items.length">
+          No items are recorded for this order.
+        </p>
+
+        <div
+          class="table-scroll"
+          *ngIf="d.items.length">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th scope="col">Dish</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Unit price</th>
+                <th scope="col">Amount</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let item of d.items">
+
+                <td>
+                  <div class="dish">
+
+                    <span class="thumb">
+
+                      <span aria-hidden="true">
+                        🍽
+                      </span>
+
+                      <img
+                        *ngIf="image(item.name, item.image) as src"
+                        [src]="src"
+                        [alt]="item.name"
+                        loading="lazy"
+                        (error)="hideBroken($event)">
+
+                    </span>
+
+                    <strong>{{ item.name }}</strong>
+
+                  </div>
+                </td>
+
+                <td>{{ item.quantity }}</td>
+
+                <td>
+                  {{ formatMoney(item.unitPrice) }}
+                </td>
+
+                <td>
+                  {{ formatMoney(item.total) }}
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </article>
+
+      <!-- FULFILLMENT ACTIONS -->
+
+      <article class="subpanel">
+
+        <h3>Fulfillment Actions</h3>
+
+        <p
+          class="muted"
+          *ngIf="
+            d.workflowNotice &&
+            !canRequestDeliveryOptions(d)
+          ">
+          {{ d.workflowNotice }}
+        </p>
+
+        <p
+          class="muted"
+          *ngIf="canRequestDeliveryOptions(d)">
+          Delivery assignment and collection are
+          managed through the delivery workflow below.
+        </p>
+
+        <p
+          class="muted"
+          *ngIf="
+            !d.workflowNotice &&
+            !allowedActions(d).length &&
+            !canRequestDeliveryOptions(d) &&
+            !deliveryAssignment()
+          ">
+          No standard actions available.
+          Refresh details to check the current status.
+        </p>
+
+        <p
+          *ngIf="
+            isAdvanceOrder(d.order.paymentMethod) &&
+            (
+              d.order.status === 'CONFIRMED' ||
+              d.order.status === 'PREPARING' ||
+              d.order.status === 'READY'
+            )
+          ">
+
+          <a
+            routerLink="/admin/kitchen-management"
+            class="kitchen-link">
+            Open Kitchen Management
+          </a>
+
+          · Find KOT-CHECKOUT-{{ d.order.id }}
+          in Live kitchen dashboard or Queue overview.
+
+        </p>
+
+        <!-- STANDARD STATUS ACTIONS -->
+
+        <div
+          class="actions"
+          *ngIf="
+            !confirmedAction() &&
+            !reconcileConfirm() &&
+            !assignmentConfirm()
+          ">
+
+          <button
+            *ngFor="let status of allowedActions(d)"
+            type="button"
+            [class]="status === 'CANCELLED'
+              ? 'danger-outline'
+              : 'primary'"
+            (click)="prepareAction(status)"
+            [disabled]="saving()">
+            {{ actionLabel(status) }}
+          </button>
+
+        </div>
+
+        <!-- KITCHEN RECONCILIATION -->
+
+        <div
+          class="actions"
+          *ngIf="
+            canCheckPackedReconciliation(d) &&
+            !confirmedAction() &&
+            !reconcileConfirm() &&
+            !assignmentConfirm()
+          ">
+
+          <button
+            class="secondary"
+            type="button"
+            (click)="preparePackedReconciliation()"
+            [disabled]="saving() || detailLoading()">
+            Check and synchronize packed ticket
+          </button>
+
+        </div>
+
+        <form
+          class="confirm-box"
+          *ngIf="reconcileConfirm()"
+          (ngSubmit)="reconcilePackedKitchen()">
+
+          <strong>
+            Synchronize an already packed kitchen ticket?
+          </strong>
+
+          <p>
+            Only use after confirming the linked
+            kitchen ticket is PACKED.
+
+            The server checks the original advance
+            payment, ticket history and delivery
+            assignment before setting this order
+            to Ready.
+
+            No charge or delivery is performed.
+          </p>
+
+          <div class="actions">
+
+            <button
+              class="primary"
+              type="submit"
+              [disabled]="saving()">
+
+              {{ saving()
+                ? 'Checking…'
+                : 'Confirm synchronization' }}
+
+            </button>
+
+            <button
+              class="secondary"
+              type="button"
+              (click)="reconcileConfirm.set(false)"
+              [disabled]="saving()">
+              Back
+            </button>
+
+          </div>
+
+        </form>
+
+        <!-- STATUS UPDATE CONFIRMATION -->
+
+        <form
+          class="confirm-box"
+          *ngIf="confirmedAction() as action"
+          (ngSubmit)="saveStatus()">
+
+          <strong>
+            {{ actionLabel(action) }}?
+          </strong>
+
+          <p>
+            {{ humanize(d.order.status) }}
+            →
+            {{ humanize(action) }}
+          </p>
+
+          <p
+            class="muted"
+            *ngIf="action === 'CANCELLED'">
+            This updates fulfillment status only.
+            No refund or coupon adjustment is performed.
+          </p>
+
+          <label for="reason">
+
+            {{ action === 'CANCELLED'
+              ? 'Cancellation reason (required)'
+              : 'Audit note (optional)' }}
+
+          </label>
+
+          <textarea
+            id="reason"
+            name="reason"
+            [(ngModel)]="reason"
+            rows="3"
+            maxlength="300"
+            [required]="action === 'CANCELLED'"
+            [disabled]="saving()"
+            placeholder="Enter a short operational note">
+          </textarea>
+
+          <div class="actions">
+
+            <button
+              type="submit"
+              [class]="action === 'CANCELLED'
+                ? 'danger'
+                : 'primary'"
+              [disabled]="
+                saving() ||
+                (action === 'CANCELLED' && !reason.trim())
+              ">
+
+              {{ saving()
+                ? 'Saving…'
+                : 'Confirm update' }}
+
+            </button>
+
+            <button
+              class="secondary"
+              type="button"
+              (click)="cancelAction()"
+              [disabled]="saving()">
+              Back
+            </button>
+
+          </div>
+
+        </form>
+
+      </article>
+
+      <!-- ===================================== -->
+      <!-- DELIVERY PARTNER ASSIGNMENT           -->
+      <!-- ===================================== -->
+
+      <article
+        class="subpanel delivery-panel"
+        id="delivery-assignment"
+        tabindex="-1"
+        *ngIf="canRequestDeliveryOptions(d)">
+
+        <div class="delivery-heading">
+
+          <div>
+
+            <p class="eyebrow">
+              DELIVERY MANAGEMENT
+            </p>
+
+            <h3>🛵 Delivery Partner Assignment</h3>
+
+            <p class="muted">
+              Assign and monitor the delivery
+              partner for this order.
+            </p>
+
+          </div>
+
+          <span
+            class="status"
+            [attr.data-status]="d.order.status">
+
+            {{ humanize(d.order.status) }}
+
+          </span>
+
+        </div>
+
+        <!-- DELIVERY SUCCESS TOAST -->
+
+        <p
+          class="success delivery-toast"
+          role="status"
+          *ngIf="deliverySuccess()">
+
+          ✓ {{ deliverySuccess() }}
+
+        </p>
+
+        <!-- DELIVERY ERROR -->
+
+        <p
+          class="error delivery-toast"
+          role="alert"
+          *ngIf="deliveryError()">
+
+          {{ deliveryError() }}
+
+        </p>
+
+        <!-- DELIVERY SUMMARY -->
+
+        <div class="delivery-summary">
+
+          <div class="delivery-summary-card">
+
+            <small>Order Status</small>
+
+            <strong>
+              {{ humanize(d.order.status) }}
+            </strong>
+
+          </div>
+
+          <div class="delivery-summary-card">
+
+            <small>Delivery Eligibility</small>
+
+            <strong
+              [class.verified-text]="
+                deliveryOptions()?.assignable === true
+              ">
+
+              {{
+                deliveryAssignment()
+                  ? (deliveryAssignment()?.status === 'DELIVERED' ? 'Delivered' : 'Assigned')
+                  : partnersLoading()
+                    ? 'Checking…'
+                    : deliveryOptions()?.assignable === true
+                      ? 'Server verified'
+                      : 'Not confirmed'
+              }}
+
+            </strong>
+
+          </div>
+
+          <div class="delivery-summary-card">
+
+            <small>Advance Payment</small>
+
+            <strong
+              [class.verified-text]="
+                d.checkoutPayment?.advanceVerified === true
+              ">
+
+              {{ formatMoney(verifiedAdvancePaid(d)) }}
+
+            </strong>
+
+            <small>
+              {{ advanceStatus(d.checkoutPayment) }}
+            </small>
+
+          </div>
+
+          <div class="delivery-summary-card balance-card">
+
+            <small>Balance to Collect</small>
+
+            <strong>
+              {{ formatMoney(d.checkoutPayment?.balanceDue) }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- LOADING DELIVERY DETAILS -->
+
+        <p
+          class="delivery-loading"
+          role="status"
+          *ngIf="partnersLoading()">
+
+          Loading delivery information…
+
+        </p>
+
+        <!-- REFRESH REQUIRED AFTER UNCERTAIN RESPONSE -->
+
+        <div
+          class="assignment-refresh-required"
+          *ngIf="assignmentRefreshRequired()">
+
+          <strong>Delivery verification required</strong>
+
+          <p>
+            Refresh the latest delivery information
+            before attempting another assignment.
+            The server may already have created one.
+          </p>
+
+          <button
+            class="secondary"
+            type="button"
+            (click)="refreshDeliveryPartners()"
+            [disabled]="
+              saving() ||
+              partnersLoading() ||
+              detailLoading()
+            ">
+
+            ↻ Verify Latest Assignment
+
+          </button>
+
+        </div>
+
+        <!-- ASSIGNED DELIVERY PARTNER -->
+
+        <ng-container
+          *ngIf="deliveryAssignment() as assignment;
+          else unassignedDelivery">
+
+          <div class="assigned-partner-card">
+
+            <div class="assigned-partner-heading">
+
+              <div class="partner-avatar">
+                🛵
+              </div>
+
+              <div>
+
+                <small>Assigned Delivery Partner</small>
+
+                <h3>
+                  {{ assignment.partnerName }}
+                </h3>
+
+                <p class="assignment-code">
+                  {{ assignment.code }}
+                </p>
+
+              </div>
+
+              <span
+                class="assignment-status"
+                [attr.data-assignment-status]="assignment.status">
+
+                {{ humanize(assignment.status) }}
+
+              </span>
+
+            </div>
+
+            <dl class="assignment-details">
+
+              <dt>Assignment ID</dt>
+              <dd>#{{ assignment.id }}</dd>
+
+              <dt>Assignment Code</dt>
+              <dd>{{ assignment.code }}</dd>
+
+              <dt>Delivery Partner</dt>
+              <dd>{{ assignment.partnerName }}</dd>
+
+              <dt>Delivery Status</dt>
+              <dd>{{ humanize(assignment.status) }}</dd>
+
+              <dt>Order Status</dt>
+              <dd>{{ humanize(d.order.status) }}</dd>
+
+              <dt>Advance Paid</dt>
+
+              <dd class="paid-amount">
+                {{ formatMoney(verifiedAdvancePaid(d)) }}
+              </dd>
+
+              <dt>Total Amount Paid</dt>
+              <dd class="paid-amount">
+                {{ formatMoney(d.checkoutPayment?.amountPaid) }}
+              </dd>
+
+              <dt>Remaining Assignment COD Amount</dt>
+
+              <dd class="balance-amount">
+                {{ formatMoney(assignment.balanceDue) }}
+              </dd>
+
+              <dt>Current Outstanding Balance</dt>
+
+              <dd class="balance-amount">
+                {{ formatMoney(d.checkoutPayment?.balanceDue) }}
+              </dd>
+
+            </dl>
+
+            <p class="delivery-info">
+
+              <ng-container *ngIf="assignment.status === 'DELIVERED'; else activeDeliveryNotice">
+                Delivery completed.
+                <span *ngIf="isFullyPaid(d)"> Payment fully settled. No outstanding balance.</span>
+              </ng-container>
+              <ng-template #activeDeliveryNotice>
+                Delivery assignment is recorded.
+                Acceptance, pickup, dispatch, delivery and payment collection
+                must be completed through the authorized delivery workflow.
+              </ng-template>
+
+            </p>
+
+            <div class="actions">
+
+              <button
+                class="secondary"
+                type="button"
+                (click)="retryDetail()"
+                [disabled]="
+                  saving() ||
+                  detailLoading() ||
+                  partnersLoading()
+                ">
+
+                ↻ Refresh Delivery Status
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </ng-container>
+
+        <!-- NO DELIVERY PARTNER ASSIGNED -->
+
+        <ng-template #unassignedDelivery>
+
+          <p
+            class="delivery-info"
+            *ngIf="!partnersLoading()">
+
+            {{ deliveryMessage() }}
+
+          </p>
+
+          <ng-container
+            *ngIf="
+              d.order.status === 'READY' &&
+              !assignmentRefreshRequired()
+            ">
+
+            <!-- SERVER RESTRICTION -->
+
+            <p
+              class="payment-note"
+              *ngIf="
+                !partnersLoading() &&
+                deliveryOptions() &&
+                deliveryOptions()?.assignable !== true
+              ">
+
+              Delivery assignment is not currently
+              authorized by the server.
+
+              Verify advance payment, kitchen packing
+              and order status before continuing.
+
+            </p>
+
+            <p
+              class="payment-note"
+              *ngIf="
+                !partnersLoading() &&
+                deliveryOptions()?.assignable === true &&
+                !availablePartners().length
+              ">
+
+              No eligible delivery partners are
+              currently available.
+
+            </p>
+
+            <!-- PARTNER SELECTION -->
+
+            <div
+              class="delivery-selection"
+              *ngIf="!assignmentConfirm()">
+
+              <label for="deliveryPartner">
+
+                Select Available Delivery Partner
+
+                <select
+                  id="deliveryPartner"
+                  name="deliveryPartner"
+                  [ngModel]="selectedPartnerId"
+                  (ngModelChange)="onPartnerChange($event)"
+                  [disabled]="!deliveryAssignmentAllowed()">
+
+                  <option [ngValue]="null">
+                    -- Select Delivery Partner --
+                  </option>
+
+                  <option
+                    *ngFor="let partner of availablePartners()"
+                    [ngValue]="partner.id">
+
+                    {{ partner.name }} - {{ partner.code }}
+
+                  </option>
+
+                </select>
+
+              </label>
+
+              <!-- SELECTED PARTNER PREVIEW -->
+
+              <div
+                class="selected-partner-preview"
+                *ngIf="selectedPartner() as partner">
+
+                <div class="partner-avatar">
+                  🛵
+                </div>
+
+                <div>
+
+                  <strong>{{ partner.name }}</strong>
+
+                  <p>
+                    Partner code: {{ partner.code }}
+                  </p>
+
+                  <span class="verified-text">
+                    Eligible for assignment
+                  </span>
+
+                </div>
+
+              </div>
+
+              <!-- CUSTOMER DELIVERY LOCATION -->
+
+              <div
+                class="delivery-location"
+                id="delivery-location"
+                *ngIf="deliveryAssignmentAllowed()">
+
+                <div class="location-heading">
+
+                  <div>
+
+                    <h3>📍 Customer Delivery Location</h3>
+
+                    <p>
+                      Confirm the correct delivery
+                      destination before assigning a partner.
+                    </p>
+
+                  </div>
+
+                  <span
+                    class="location-status"
+                    [class.confirmed]="isLocationConfirmed()">
+
+                    {{ isLocationConfirmed()
+                      ? 'Confirmed'
+                      : 'Confirmation required' }}
+
+                  </span>
+
+                </div>
+
+                <!-- CUSTOMER ADDRESS -->
+
+                <div class="customer-address">
+
+                  <strong>Customer Delivery Address</strong>
+
+                  <p>
+                    {{ d.address || 'Address not recorded' }}
+                  </p>
+
+                  <p *ngIf="d.deliveryInstructions">
+                    Instructions: {{ d.deliveryInstructions }}
+                  </p>
+
+                </div>
+
+                <p
+                  class="location-warning"
+                  *ngIf="!d.address?.trim()">
+
+                  Customer address is unavailable.
+                  Delivery assignment cannot proceed.
+
+                </p>
+
+                <!-- GOOGLE MAPS ADDRESS SEARCH -->
+
+                <div
+                  class="map-actions"
+                  *ngIf="customerAddressMapUrl()">
+
+                  <a
+                    class="map-link"
+                    [href]="customerAddressMapUrl()"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    📍 Open Customer Address in Google Maps ↗
+
+                  </a>
+
+                </div>
+
+                <!-- COORDINATE INSTRUCTIONS -->
+
+                <div class="location-instructions">
+
+                  <strong>How to confirm delivery location</strong>
+
+                  <ol>
+
+                    <li>
+                      Open the customer address in Google Maps.
+                    </li>
+
+                    <li>
+                      Identify the exact customer delivery point.
+                      Confirm with the customer if necessary.
+                    </li>
+
+                    <li>
+                      Right-click the correct location
+                      and copy its latitude and longitude.
+                    </li>
+
+                    <li>
+                      Enter both values below and verify the pin.
+                    </li>
+
+                  </ol>
+
+                  <p>
+                    Do not use restaurant pickup coordinates
+                    or an unverified location.
+                  </p>
+
+                </div>
+
+                <!-- LATITUDE AND LONGITUDE -->
+
+                <div class="coordinates-grid">
+
+                  <label for="dropLatitude">
+
+                    Latitude
+
+                    <input
+                      id="dropLatitude"
+                      name="dropLatitude"
+                      type="number"
+                      class="coordinate-input"
+                      step="any"
+                      min="-90"
+                      max="90"
+                      [ngModel]="dropLatitude"
+                      (ngModelChange)="onLatitudeChange($event)"
+                      [disabled]="saving()"
+                      placeholder="Enter customer latitude">
+
+                    <small class="coordinate-help">
+                      Valid range: -90 to 90
+                    </small>
+
+                  </label>
+
+                  <label for="dropLongitude">
+
+                    Longitude
+
+                    <input
+                      id="dropLongitude"
+                      name="dropLongitude"
+                      type="number"
+                      class="coordinate-input"
+                      step="any"
+                      min="-180"
+                      max="180"
+                      [ngModel]="dropLongitude"
+                      (ngModelChange)="onLongitudeChange($event)"
+                      [disabled]="saving()"
+                      placeholder="Enter customer longitude">
+
+                    <small class="coordinate-help">
+                      Valid range: -180 to 180
+                    </small>
+
+                  </label>
+
+                </div>
+
+                <!-- INVALID COORDINATES -->
+
+                <p
+                  class="location-warning"
+                  *ngIf="
+                    (dropLatitude !== null ||
+                    dropLongitude !== null) &&
+                    !validDeliveryCoordinates()
+                  ">
+
+                  Enter valid latitude and longitude values.
+
+                </p>
+
+                <!-- VERIFY ENTERED MAP PIN -->
+
+                <div
+                  class="map-actions"
+                  *ngIf="validDeliveryCoordinates()">
+
+                  <a
+                    class="map-link"
+                    [href]="deliveryLocationMapUrl()"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    📍 Verify Entered Location on Map ↗
+
+                  </a>
+
+                </div>
+
+                <!-- LOCATION CONFIRMATION -->
+
+                <label class="location-confirmation">
+
+                  <input
+                    type="checkbox"
+                    name="locationConfirmed"
+                    [checked]="isLocationConfirmed()"
+                    (change)="
+                      $any($event.target).checked
+                        ? confirmDeliveryLocation()
+                        : unconfirmDeliveryLocation()
+                    "
+                    [disabled]="
+                      saving() ||
+                      !validDeliveryCoordinates() ||
+                      !d.address?.trim()
+                    ">
+
+                  <span>
+
+                    I have verified that these coordinates
+                    represent the correct customer delivery
+                    location.
+
+                  </span>
+
+                </label>
+
+                <!-- CONFIRMED LOCATION -->
+
+                <div
+                  class="location-confirmed"
+                  *ngIf="isLocationConfirmed()">
+
+                  ✓ Customer delivery location confirmed.
+
+                </div>
+
+                <div
+                  class="confirmed-coordinates"
+                  *ngIf="isLocationConfirmed()">
+
+                  <div>
+
+                    <small>Confirmed Latitude</small>
+
+                    <strong>{{ dropLatitude }}</strong>
+
+                  </div>
+
+                  <div>
+
+                    <small>Confirmed Longitude</small>
+
+                    <strong>{{ dropLongitude }}</strong>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- DELIVERY ACTION BUTTONS -->
+
+              <div class="actions delivery-actions">
+
+                <button
+                  class="primary"
+                  type="button"
+                  (click)="prepareDeliveryAssignment()"
+                  [disabled]="!deliverySubmissionAllowed()">
+
+                  🛵 Assign Delivery Partner
+
+                </button>
+
+                <button
+                  class="secondary"
+                  type="button"
+                  (click)="refreshDeliveryPartners()"
+                  [disabled]="
+                    partnersLoading() ||
+                    saving() ||
+                    detailLoading()
+                  ">
+
+                  ↻ Refresh Partners
+
+                </button>
+
+              </div>
+
+              <p
+                class="muted"
+                *ngIf="
+                  deliveryAssignmentAllowed() &&
+                  !deliverySubmissionAllowed()
+                ">
+
+                Select an eligible delivery partner and
+                confirm the customer delivery location
+                to enable assignment.
+
+              </p>
+
+            </div>
+
+            <!-- ASSIGNMENT CONFIRMATION -->
+
+            <form
+              class="confirm-box delivery-confirm-box"
+              *ngIf="assignmentConfirm()"
+              (ngSubmit)="assignDeliveryPartner()">
+
+              <h3>Confirm Delivery Assignment</h3>
+
+              <p>
+                Review the following information before
+                assigning the selected delivery partner.
+              </p>
+
+              <dl>
+
+                <dt>Order Number</dt>
+                <dd>{{ d.order.number }}</dd>
+
+                <dt>Customer</dt>
+                <dd>{{ d.order.customer }}</dd>
+
+                <dt>Delivery Partner</dt>
+                <dd>{{ selectedPartner()?.name }}</dd>
+
+                <dt>Partner Code</dt>
+                <dd>{{ selectedPartner()?.code }}</dd>
+
+                <dt>Delivery Address</dt>
+                <dd>{{ d.address }}</dd>
+
+                <dt>Latitude</dt>
+                <dd>{{ dropLatitude }}</dd>
+
+                <dt>Longitude</dt>
+                <dd>{{ dropLongitude }}</dd>
+
+                <dt>Location Verification</dt>
+
+                <dd class="verified-text">
+
+                  {{ isLocationConfirmed()
+                    ? 'Confirmed'
+                    : 'Not confirmed' }}
+
+                </dd>
+
+                <dt>Order Total</dt>
+
+                <dd>
+                  {{ formatMoney(d.order.total) }}
+                </dd>
+
+                <dt>Recorded Amount Paid</dt>
+
+                <dd class="paid-amount">
+                  {{ formatMoney(d.checkoutPayment?.amountPaid) }}
+                </dd>
+
+                <dt>Balance to Collect</dt>
+
+                <dd class="balance-amount">
+                  {{ formatMoney(d.checkoutPayment?.balanceDue) }}
+                </dd>
+
+              </dl>
+
+              <a
+                class="map-link"
+                *ngIf="deliveryLocationMapUrl()"
+                [href]="deliveryLocationMapUrl()"
+                target="_blank"
+                rel="noopener noreferrer">
+
+                📍 Review Delivery Location ↗
+
+              </a>
+
+              <p class="payment-note">
+
+                Assignment does not collect money,
+                settle payment or mark the order as delivered.
+
+                The order remains READY until the
+                authorized delivery workflow updates it.
+
+              </p>
+
+              <div class="actions">
+
+                <button
+                  class="primary"
+                  type="submit"
+                  [disabled]="
+                    saving() ||
+                    !deliverySubmissionAllowed()
+                  ">
+
+                  {{ saving()
+                    ? 'Assigning…'
+                    : 'Confirm Assignment' }}
+
+                </button>
+
+                <button
+                  class="secondary"
+                  type="button"
+                  (click)="cancelDeliveryAssignment()"
+                  [disabled]="saving()">
+
+                  Cancel
+
+                </button>
+
+              </div>
+
+            </form>
+
+          </ng-container>
+
+          <!-- NON-READY ORDER WITHOUT ASSIGNMENT -->
+
+          <div
+            class="actions"
+            *ngIf="
+              d.order.status !== 'READY' &&
+              !partnersLoading()
+            ">
+
+            <button
+              class="secondary"
+              type="button"
+              (click)="retryDetail()"
+              [disabled]="saving() || detailLoading()">
+
+              ↻ Refresh Delivery Information
+
+            </button>
+
+          </div>
+
+        </ng-template>
+
+      </article>
+
+      <!-- ADMIN ACTIVITY HISTORY -->
+
+      <article class="subpanel">
+
+        <h3>Admin Activity History</h3>
+
+        <p
+          class="muted"
+          *ngIf="!d.history.length">
+
+          No admin status changes recorded yet.
+
+        </p>
+
+        <ol
+          class="history"
+          *ngIf="d.history.length">
+
+          <li *ngFor="let entry of d.history">
+
+            <strong>
+              {{ entry.description }}
+            </strong>
+
+            <small>
+
+              {{ entry.actor }}
+
+              ·
+
+              {{ entry.date | date:'dd MMM yyyy, hh:mm a' }}
+
+            </small>
+
+          </li>
+
+        </ol>
+
+      </article>
+
+    </ng-container>
+
+  </section>
+
+  <!-- ===================================== -->
+  <!-- CHECKOUT ORDERS LIST                  -->
+  <!-- ===================================== -->
+
+  <section
+    class="panel"
+    id="checkout-orders"
+    tabindex="-1"
+    aria-label="Checkout orders">
+
+    <div class="panel-heading">
+
+      <div>
+
+        <h2>Checkout Orders</h2>
+
+        <p class="muted">
+
+          Search by order number or customer name.
+          Summary counts follow the applied
+          search and date filters.
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- FILTERS -->
+
+    <form
+      class="filter-grid"
+      (ngSubmit)="applyFilters()">
+
+      <label class="search-field">
+
+        Search
+
+        <input
+          type="search"
+          name="search"
+          [(ngModel)]="filters.search"
+          maxlength="120"
+          placeholder="Order number or customer">
+
+      </label>
+
+      <label>
+
+        Status
+
+        <select
+          name="status"
+          [(ngModel)]="filters.status">
+
+          <option value="">
+            All statuses
+          </option>
+
+          <option value="IN_PROGRESS">
+            In progress (all active stages)
+          </option>
+
+          <option
+            *ngFor="let status of statuses"
+            [value]="status">
+
+            {{ humanize(status) }}
+
+          </option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        From
+
+        <input
+          type="date"
+          name="startDate"
+          [(ngModel)]="filters.startDate">
+
+      </label>
+
+      <label>
+
+        To
+
+        <input
+          type="date"
+          name="endDate"
+          [(ngModel)]="filters.endDate">
+
+      </label>
+
+      <label>
+
+        Sort by
+
+        <select
+          name="sort"
+          [(ngModel)]="filters.sort">
+
+          <option value="newest">
+            Newest first
+          </option>
+
+          <option value="oldest">
+            Oldest first
+          </option>
+
+          <option value="amount-high">
+            Amount: high to low
+          </option>
+
+          <option value="amount-low">
+            Amount: low to high
+          </option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Rows
+
+        <select
+          name="size"
+          [(ngModel)]="filters.size">
+
+          <option [ngValue]="15">15</option>
+
+          <option [ngValue]="30">30</option>
+
+          <option [ngValue]="50">50</option>
+
+        </select>
+
+      </label>
+
+      <div class="actions filter-actions">
+
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="saving()">
+
+          Apply Filters
+
+        </button>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="reset()"
+          [disabled]="saving()">
+
+          Reset
+
+        </button>
+
+      </div>
+
+    </form>
+
+    <!-- LOADING AND ERRORS -->
+
+    <p
+      class="error"
+      role="alert"
+      *ngIf="error()">
+
+      {{ error() }}
+
+    </p>
+
+    <p
+      class="empty"
+      role="status"
+      *ngIf="loading()">
+
+      Loading checkout orders…
+
+    </p>
+
+    <ng-container *ngIf="pageData() as data">
+
+      <p
+        class="empty"
+        *ngIf="!data.rows.length">
+
+        No orders match these filters.
+        Try resetting the filters.
+
+      </p>
+
+      <!-- ORDERS TABLE -->
+
+      <div
+        class="table-scroll"
+        *ngIf="data.rows.length">
+
+        <table class="orders-table">
+
+          <thead>
+
+            <tr>
+
+              <th scope="col">Order number</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Order date</th>
+              <th scope="col">Total</th>
+              <th scope="col">Payment method</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let row of data.rows">
+
+              <td>
+                <strong>{{ row.number }}</strong>
+              </td>
+
+              <td>{{ row.customer }}</td>
+
+              <td>
+
+                {{ row.date | date:'dd MMM yyyy' }}
+
+                <small>
+                  {{ row.date | date:'hh:mm a' }}
+                </small>
+
+              </td>
+
+              <td>
+
+                <strong>
+                  {{ formatMoney(row.total) }}
+                </strong>
+
+              </td>
+
+              <td>
+
+                {{ paymentMethodLabel(row) }}
+
+                <small>
+                  {{ paymentLabel(row) }}
+                </small>
+
+              </td>
+
+              <td>
+
+                <span
+                  class="status"
+                  [attr.data-status]="row.status">
+
+                  {{ humanize(row.status) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <button
+                  class="secondary small"
+                  type="button"
+                  (click)="show(row)"
+                  [disabled]="saving()"
+                  [attr.aria-label]="'View order ' + row.number">
+
+                  View details →
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINATION -->
+
+      <footer class="pagination">
+
+        <span>
+
+          {{ data.total
+            ? data.page * data.size + 1
+            : 0 }}
+
+          –
+
+          {{ data.page * data.size + data.rows.length }}
+
+          of {{ data.total }} orders
+
+        </span>
+
+        <div class="actions">
+
+          <button
+            class="secondary small"
+            type="button"
+            [disabled]="
+              data.page === 0 ||
+              loading() ||
+              saving()
+            "
+            (click)="changePage(data.page - 1)">
+
+            ← Previous
+
+          </button>
+
+          <span>
+
+            Page
+            {{ data.pages ? data.page + 1 : 0 }}
+            /
+            {{ data.pages }}
+
+          </span>
+
+          <button
+            class="secondary small"
+            type="button"
+            [disabled]="
+              data.page + 1 >= data.pages ||
+              loading() ||
+              saving()
+            "
+            (click)="changePage(data.page + 1)">
+
+            Next →
+
+          </button>
+
+        </div>
+
+      </footer>
+
+    </ng-container>
+
+  </section>
+
+</section>

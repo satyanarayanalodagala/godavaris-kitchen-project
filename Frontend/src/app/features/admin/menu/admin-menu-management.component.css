@@ -1,0 +1,740 @@
+
+:host {
+  display: block;
+  min-width: 0;
+  color: #123b2b;
+  font: inherit;
+}
+
+.menu-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding-bottom: 18px;
+}
+
+/* ==========================================
+   HEADER AND COMMON LAYOUT
+   ========================================== */
+
+.heading,
+.panel-heading,
+.actions,
+.pagination,
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.heading h1 {
+  font: 700 clamp(27px, 3vw, 38px)/1.18 Georgia, serif;
+  margin: 6px 0;
+  color: #063d28;
+}
+
+h2,
+h3 {
+  font-family: Georgia, serif;
+  color: #063d28;
+  margin: 0;
+}
+
+h2 {
+  font-size: 25px;
+}
+
+h3 {
+  font-size: 18px;
+  margin: 18px 0 10px;
+}
+
+p {
+  margin: 4px 0;
+  line-height: 1.5;
+}
+
+.muted,
+.heading p {
+  color: #62685d;
+  font-size: 14px;
+}
+
+.crumb {
+  font-size: 13px;
+  color: #6b705f;
+  margin-bottom: 10px;
+}
+
+.crumb a {
+  color: #8c4f08;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.eyebrow,
+.heading .eyebrow {
+  color: #92601b;
+  letter-spacing: 1.7px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* ==========================================
+   TOP SIX SUMMARY CARDS
+   ========================================== */
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat,
+.panel {
+  background: #fffaf2;
+  border: 1px solid #e4dccc;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px #4a39150a;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  padding: 15px 11px;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stat:hover:not(:disabled) {
+  background: #fffdf7;
+  border-color: #a98c54;
+}
+
+.stat.selected,
+.stat.selected:hover:not(:disabled) {
+  background: #f9ebcd;
+  border-color: #a77a30;
+  box-shadow: inset 0 0 0 1px #a77a30;
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 12px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.sage {
+  background: #e2eddd;
+  color: #277249;
+}
+
+.gold {
+  background: #f8e6b9;
+  color: #98610c;
+}
+
+.peach {
+  background: #fbe8d6;
+  color: #a95516;
+}
+
+.red {
+  background: #f7e0de;
+  color: #ac3b37;
+}
+
+.stat small {
+  display: block;
+  color: #646b5d;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.stat strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 3px;
+}
+
+.stat-arrow {
+  margin-left: auto;
+  color: #94641d;
+  font-size: 14px;
+}
+
+/* ==========================================
+   PANELS
+   ========================================== */
+
+.panel {
+  padding: 20px;
+  min-width: 0;
+  scroll-margin-top: 20px;
+}
+
+.panel-heading {
+  margin-bottom: 16px;
+}
+
+/* ==========================================
+   NOTIFICATIONS
+   ========================================== */
+
+.notice,
+.success,
+.error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notice {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  background: #f8ebce;
+  border: 1px solid #e8d7b0;
+  color: #634912;
+}
+
+.notice span {
+  flex: 1;
+  min-width: 180px;
+}
+
+.success {
+  background: #e4f0e5;
+  color: #195f38;
+  border: 1px solid #c2dcc7;
+}
+
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  max-width: calc(100vw - 40px);
+  z-index: 20;
+  box-shadow: 0 8px 24px #17352025;
+}
+
+.error {
+  background: #fbe8e3;
+  color: #922b23;
+  border: 1px solid #edc6bb;
+}
+
+/* ==========================================
+   EXISTING BUTTONS
+   ========================================== */
+
+.actions {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #d5d5c6;
+  border-radius: 9px;
+  padding: 10px 14px;
+  min-height: 40px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primary {
+  background: #083e2c;
+  color: white;
+  border-color: #083e2c;
+}
+
+.primary:hover:not(:disabled) {
+  background: #1d6246;
+}
+
+.secondary {
+  background: #fffdf8;
+  color: #134a33;
+}
+
+.secondary:hover:not(:disabled) {
+  background: #e9f1e5;
+}
+
+button:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid #c08b39;
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   NEW: EDIT AND DELETE BUTTON LAYOUT
+   ========================================== */
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.row-actions .secondary {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   NEW: DELETE DISH BUTTON
+   ========================================== */
+
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  min-height: 40px;
+  padding: 10px 14px;
+
+  background: #fff0ed;
+  color: #b42318;
+
+  border: 1px solid #e6b7b2;
+  border-radius: 9px;
+
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.delete-btn:hover:not(:disabled) {
+  background: #b42318;
+  color: #ffffff;
+  border-color: #b42318;
+  box-shadow: 0 3px 8px rgba(180, 35, 24, 0.15);
+}
+
+.delete-btn:active:not(:disabled) {
+  background: #912018;
+  border-color: #912018;
+}
+
+.delete-btn:focus-visible {
+  outline: 3px solid #e5a19a;
+  outline-offset: 2px;
+}
+
+.delete-btn:disabled {
+  background: #f2eeea;
+  color: #998b85;
+  border-color: #ddd5cf;
+  opacity: .65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ==========================================
+   FILTERS AND EDIT FORM
+   ========================================== */
+
+.filter-grid,
+.edit-grid,
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.filter-grid {
+  background: #f5efe1;
+  border: 1px solid #e9dfce;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.edit-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.check-grid {
+  background: #f5efe1;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #455647;
+  min-width: 0;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #d8d4c5;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #1a392a;
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+fieldset {
+  border: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  min-width: 0;
+}
+
+.wide {
+  grid-column: span 2;
+}
+
+.check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  min-height: 30px;
+}
+
+.check input,
+.tick {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: #174b34;
+  flex: none;
+}
+
+/* ==========================================
+   DISH IMAGES
+   ========================================== */
+
+.image-edit,
+.dish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.image-edit label {
+  flex: 1;
+}
+
+.thumb {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  border-radius: 8px;
+  background: #e8ede0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.thumb.large {
+  width: 76px;
+  height: 76px;
+}
+
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================
+   BULK PRICE AND IMPORT CONTROLS
+   ========================================== */
+
+.count-pill {
+  font-size: 12px;
+  color: #315a39;
+  background: #e4eedf;
+  border-radius: 100px;
+  padding: 7px 12px;
+}
+
+.bulk-bar {
+  padding: 10px 0;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.table-scroll {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid #ebe3d3;
+  border-radius: 10px;
+}
+
+.import-scroll {
+  max-height: 520px;
+  margin: 14px 0;
+}
+
+.import-controls {
+  margin: 12px 0;
+  align-items: end;
+}
+
+/* ==========================================
+   RESTAURANT MENU TABLE
+   ========================================== */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  min-width: 690px;
+}
+
+.menu-table {
+  min-width: 860px;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #efe8da;
+  vertical-align: middle;
+}
+
+th {
+  background: #f0ecdf;
+  color: #385444;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.import-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+tbody tr:last-child td {
+  border: 0;
+}
+
+tbody tr:hover {
+  background: #fbf5e8;
+}
+
+td small,
+label small {
+  display: block;
+  color: #666b61;
+  font-size: 12px;
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+.price {
+  width: 120px;
+}
+
+/* ==========================================
+   NEW: ACTION COLUMN SPACING
+   ========================================== */
+
+.menu-table th:last-child,
+.menu-table td:last-child {
+  min-width: 225px;
+}
+
+/* ==========================================
+   DISH STATUS
+   ========================================== */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 100px;
+  padding: 5px 9px;
+  background: #eeeade;
+  color: #594f32;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status[data-status=AVAILABLE] {
+  background: #dceee1;
+  color: #195e38;
+}
+
+.status[data-status=SOLD_OUT] {
+  background: #f8dfdc;
+  color: #a12c28;
+}
+
+.status[data-status=UNAVAILABLE] {
+  background: #fae7be;
+  color: #87580c;
+}
+
+.status[data-status=INACTIVE] {
+  background: #eee5dc;
+  color: #6c5948;
+}
+
+/* ==========================================
+   EMPTY STATE AND PAGINATION
+   ========================================== */
+
+.empty {
+  padding: 25px;
+  text-align: center;
+  color: #606b5e;
+  background: #f8f4ea;
+  border-radius: 10px;
+}
+
+.pagination {
+  padding-top: 14px;
+  font-size: 13px;
+  color: #586b5b;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 1350px) {
+
+  .summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .edit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 750px) {
+
+  .summary,
+  .filter-grid,
+  .check-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .stat {
+    padding: 12px 8px;
+  }
+
+  .stat strong {
+    font-size: 23px;
+  }
+
+  .row-actions {
+    gap: 6px;
+  }
+
+  .row-actions .secondary,
+  .delete-btn {
+    font-size: 12px;
+    padding: 8px 10px;
+    min-height: 36px;
+  }
+
+  .menu-table th:last-child,
+  .menu-table td:last-child {
+    min-width: 195px;
+  }
+
+}
+
+@media (max-width: 420px) {
+
+  .summary,
+  .filter-grid,
+  .edit-grid,
+  .check-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wide {
+    grid-column: auto;
+  }
+
+  .actions {
+    white-space: normal;
+  }
+
+  .row-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .row-actions .secondary,
+  .delete-btn {
+    width: 100%;
+  }
+
+  .menu-table th:last-child,
+  .menu-table td:last-child {
+    min-width: 130px;
+  }
+
+}

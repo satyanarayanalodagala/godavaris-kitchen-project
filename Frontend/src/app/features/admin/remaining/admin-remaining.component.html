@@ -1,0 +1,1450 @@
+<section class="workspace">
+
+  <!-- ==========================================
+       PAGE HEADER
+       ========================================== -->
+
+  <header>
+
+    <div>
+
+      <small>
+        GODAVARI’S KITCHEN · ADMIN PORTAL
+      </small>
+
+      <h1>{{ page.title }}</h1>
+
+      <p>{{ page.description }}</p>
+
+    </div>
+
+    <button
+      (click)="refresh()"
+      [disabled]="busy">
+
+      ↻ Refresh
+
+    </button>
+
+  </header>
+
+  <!-- ==========================================
+       MODULE NAVIGATION
+       ========================================== -->
+
+  <nav>
+
+    <button
+      *ngFor="let s of page.sections"
+      [class.active]="s === section"
+      (click)="switchSection(s)"
+      [disabled]="busy">
+
+      {{ s.title }}
+
+    </button>
+
+  </nav>
+
+  <!-- ==========================================
+       FILTER PARAMETERS
+       ========================================== -->
+
+  <div
+    class="panel"
+    *ngIf="section.params?.length">
+
+    <div class="fields">
+
+      <label *ngFor="let f of section.params">
+
+        {{ label(f.key) }}
+
+        <select
+          *ngIf="f.options; else paramInput"
+          [(ngModel)]="params[f.key]">
+
+          <option value="">
+            All / default
+          </option>
+
+          <option
+            *ngFor="let o of f.options"
+            [value]="o">
+
+            {{ o }}
+
+          </option>
+
+        </select>
+
+        <ng-template #paramInput>
+
+          <input
+            [type]="f.type || 'text'"
+            [attr.min]="isCustomerTransactions && f.key === 'customerId' ? 1 : null"
+            [attr.step]="isCustomerTransactions && f.key === 'customerId' ? 1 : null"
+            [disabled]="(isCustomerTransactions || isPaymentReconciliation || isRevenueSalesReport) && busy"
+            (keydown.enter)="isCustomerTransactions ? load() : null"
+            [placeholder]="
+              section.title === 'Capacity check' &&
+              f.key === 'time'
+                ? '07:30 PM'
+                : (isCustomerTransactions && f.key === 'customerId'
+                    ? 'Enter customer ID, e.g. 2'
+                    : '')
+            "
+            [(ngModel)]="params[f.key]">
+
+        </ng-template>
+
+      </label>
+
+    </div>
+
+    <button
+      class="primary"
+      (click)="applyFilters()"
+      [disabled]="busy">
+
+      {{ isCustomerTransactions ? 'Load customer transactions' : 'Apply filters / Load' }}
+    </button>
+
+  </div>
+
+  <!-- ==========================================
+       STATISTICS CARDS
+       ========================================== -->
+
+  <div
+    class="cards"
+    *ngIf="cards.length">
+
+    <article *ngFor="let c of cards" [class.kitchen-alert-card]="isKitchen && c.label === 'Delayed' && c.value > 0">
+
+      <span>{{ c.label }}</span>
+
+      <strong>{{ c.value }}</strong>
+
+    </article>
+
+  </div>
+
+  <!-- ==========================================
+       MANAGEMENT WORKSPACE
+       ========================================== -->
+
+  <div
+    class="panel"
+    [attr.id]="reportResultId"
+    [style.scroll-margin-top.px]="reportResultId ? 24 : null">
+
+    <div class="heading">
+
+      <div>
+
+        <small>
+          MANAGEMENT WORKSPACE
+        </small>
+
+        <h2>{{ section.title }}</h2>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          class="primary"
+          *ngFor="let a of section.actions"
+          (click)="open(a)"
+          [disabled]="busy || (isLoadedReportExport(a) && !reportExportReady) || (isPaymentReconciliation && !reconciliationReport) || (isRevenueSalesReport && !revenueSummary)">
+
+          {{ a.label }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <p *ngIf="section.note">
+
+      {{ section.note }}
+
+    </p>
+
+    <p *ngIf="busy">
+
+      Loading / processing request…
+
+    </p>
+
+    <!-- ========================================
+         SUMMARY INFORMATION
+         ======================================== -->
+
+    <div
+      *ngIf="summary && !isPaymentReconciliation && !isRevenueSalesReport && !usesStructuredSummary"
+      class="summary">
+
+      <ng-container
+        *ngFor="let entry of entries(summary)">
+
+        <div
+          *ngIf="
+            entry[0] !== section.listKey &&
+            !(
+              section.title === 'Calendar' &&
+              entry[0] === 'days'
+            ) &&
+            !(
+              section.title === 'Capacity check' &&
+              (
+                entry[0] === 'breakdownByType' ||
+                entry[0] === 'checkTime'
+              )
+            )
+          ">
+
+          <b>
+
+            {{
+              section.title === 'Capacity check' &&
+              entry[0] === 'displayTime'
+                ? 'Reservation Time'
+                : label(entry[0])
+            }}
+
+          </b>
+
+          <ng-container
+            *ngIf="
+              isObject(entry[1], entry[0]);
+              else scalar
+            ">
+
+            <pre>{{ entry[1] | json }}</pre>
+
+          </ng-container>
+
+          <ng-template #scalar>
+
+            <!-- CAPACITY STATUS -->
+
+            <ng-container
+              *ngIf="
+                section.title === 'Capacity check' &&
+                entry[0] === 'capacityStatus';
+                else normalValue
+              ">
+
+              <p>
+
+                <span
+                  class="calendar-badge"
+                  [class.calendar-open]="
+                    entry[1] === 'AVAILABLE'
+                  "
+                  [class.calendar-near]="
+                    entry[1] === 'LIMITED_AVAILABILITY'
+                  "
+                  [class.calendar-full]="
+                    entry[1] === 'FULLY_BOOKED'
+                  ">
+
+                  {{
+                    entry[1] === 'LIMITED_AVAILABILITY'
+                      ? 'LIMITED AVAILABILITY'
+                      : entry[1] === 'FULLY_BOOKED'
+                        ? 'FULLY BOOKED'
+                        : entry[1]
+                  }}
+
+                </span>
+
+              </p>
+
+            </ng-container>
+
+            <ng-template #normalValue>
+
+              <p>
+
+                {{ value(entry[1], entry[0]) }}
+
+                <span
+                  *ngIf="
+                    section.title === 'Capacity check' &&
+                    entry[0] === 'occupancyPercentage'
+                  ">%</span>
+
+              </p>
+
+            </ng-template>
+
+          </ng-template>
+
+        </div>
+
+      </ng-container>
+
+    </div>
+
+    <!-- Structured reports and kitchen metrics -->
+    <ng-container *ngIf="usesStructuredSummary && summary">
+      <p class="reconciliation-period" *ngIf="isAnalyticsReport && reportExportReady">
+        <b>Report period:</b> {{ value(summary.startDate, 'startDate') }}
+        – {{ value(summary.endDate, 'endDate') }}
+      </p>
+      <div class="cards reconciliation-cards" *ngIf="analyticsCards.length">
+        <article *ngFor="let card of analyticsCards">
+          <span>{{ card.label }}</span>
+          <strong>{{ card.value }}</strong>
+        </article>
+      </div>
+      <p class="payment-history-notice payment-history-error"
+         *ngIf="isAnalyticsReport && ['Customers','Orders','Reservations','Deliveries'].includes(section.title) && !analyticsBody">
+        Report data is unavailable. Please reload.
+      </p>
+      <ng-container *ngIf="isKitchen">
+        <div class="summary kitchen-metrics" *ngIf="kitchenMetrics.length">
+          <div *ngFor="let e of kitchenMetrics">
+            <b>{{ label(e[0]) }}</b>
+            <p>{{ value(e[1], e[0]) }}</p>
+          </div>
+        </div>
+        <p *ngIf="section.title === 'Performance' && summary.totalCompletedTickets === 0"
+           class="reconciliation-note">No completed tickets in this evaluation window. Performance and preparation metrics cannot be assessed.</p>
+        <div class="reconciliation-breakdown" *ngIf="kitchenBreakdowns.length">
+          <section *ngFor="let breakdown of kitchenBreakdowns">
+            <h3>{{ breakdown.title }}</h3>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Category</th><th>{{ breakdown.key === 'count' ? 'Tickets' : 'Average prep time' }}</th></tr></thead>
+                <tbody>
+                  <tr *ngFor="let item of breakdown.entries">
+                    <td>{{ paymentDisplayStatus(item[0]) }}</td>
+                    <td>{{ value(item[1], breakdown.key) }}</td>
+                  </tr>
+                  <tr *ngIf="!breakdown.entries.length"><td colspan="2" class="empty">{{ breakdown.empty }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </ng-container>
+      <h3 *ngIf="structuredTableHeading" class="revenue-breakdown-heading">{{ structuredTableHeading }}</h3>
+      <p *ngIf="isAnalyticsReport && section.actions?.length" class="reconciliation-note">
+        PDF and Excel export the full loaded report period. CSV exports the displayed matching records.
+      </p>
+    </ng-container>
+
+    <!-- REVENUE / SALES: readable summary cards instead of raw JSON -->
+    <ng-container *ngIf="isRevenueSalesReport && summary">
+      <ng-container *ngIf="revenueSummary as report; else missingRevenue">
+        <p class="reconciliation-period">
+          <b>Report period:</b>
+          {{ value(summary.startDate, 'startDate') }}
+          –
+          {{ value(summary.endDate, 'endDate') }}
+          <span *ngIf="summary.groupBy"> · Grouped by {{ summary.groupBy | lowercase }}</span>
+        </p>
+
+        <div class="cards reconciliation-cards revenue-cards">
+          <article>
+            <span>Gross revenue</span>
+            <strong>{{ value(report.totalGrossRevenue, 'totalGrossRevenue') }}</strong>
+          </article>
+          <article>
+            <span>Net revenue</span>
+            <strong>{{ value(report.totalNetRevenue, 'totalNetRevenue') }}</strong>
+          </article>
+          <article>
+            <span>Total refunds</span>
+            <strong>{{ value(report.totalRefunds, 'totalRefunds') }}</strong>
+          </article>
+          <article>
+            <span>Total online orders</span>
+            <strong>{{ value(report.totalOrders) }}</strong>
+          </article>
+          <article>
+            <span>Recorded taxable amount</span>
+            <strong>{{ value(report.totalTaxableAmount, 'totalTaxableAmount') }}</strong>
+          </article>
+          <article>
+            <span>Recorded CGST</span>
+            <strong>{{ value(report.totalCgst, 'totalCgst') }}</strong>
+          </article>
+          <article>
+            <span>Recorded SGST</span>
+            <strong>{{ value(report.totalSgst, 'totalSgst') }}</strong>
+          </article>
+          <article>
+            <span>Average order value</span>
+            <strong>{{ value(report.averageOrderValue, 'averageOrderValue') }}</strong>
+          </article>
+        </div>
+
+        <p class="reconciliation-note">
+          Gross revenue is based on recorded payments, or online order totals when no payment records exist.
+          Net revenue subtracts recorded refunds. Recorded taxable amounts and taxes can include unpaid
+          transactions. Online order counts are calculated separately from payments.
+        </p>
+        <p *ngIf="report.totalOrders === 0 && report.totalGrossRevenue > 0" class="reconciliation-note">
+          Revenue exists, but no online order records were counted in this period.
+          Average order value is reported as zero until online orders are available.
+        </p>
+        <h3 class="revenue-breakdown-heading">Sales breakdown</h3>
+      </ng-container>
+      <ng-template #missingRevenue>
+        <p class="payment-history-notice payment-history-error">Revenue report data is unavailable. Please reload the report.</p>
+      </ng-template>
+    </ng-container>
+
+    <!-- PAYMENT RECONCILIATION: structured report instead of JSON -->
+    <ng-container *ngIf="isPaymentReconciliation && summary">
+      <ng-container *ngIf="reconciliationReport as report; else missingReconciliation">
+        <p class="reconciliation-period">
+          <b>Report period:</b>
+          {{ formatDate(summary.startDate) | date:'dd-MM-yyyy' }}
+          –
+          {{ formatDate(summary.endDate) | date:'dd-MM-yyyy' }}
+        </p>
+
+        <div class="cards reconciliation-cards">
+          <article>
+            <span>Total transactions</span>
+            <strong>{{ value(report.totalTransactions) }}</strong>
+          </article>
+          <article>
+            <span>Total amount paid</span>
+            <strong>{{ value(report.totalAmountPaid, 'totalAmountPaid') }}</strong>
+          </article>
+          <article>
+            <span>Total balance due</span>
+            <strong>{{ value(report.totalBalanceDue, 'totalBalanceDue') }}</strong>
+          </article>
+          <article>
+            <span>Total refunded</span>
+            <strong>{{ value(report.totalRefunded, 'totalRefunded') }}</strong>
+          </article>
+        </div>
+
+        <div class="reconciliation-breakdown">
+          <section>
+            <h3>Transactions by status</h3>
+            <div class="scroll">
+              <table>
+                <thead><tr><th scope="col">Payment status</th><th scope="col">Transactions</th></tr></thead>
+                <tbody>
+                  <tr *ngFor="let entry of reconciliationStatuses">
+                    <td><span class="pill" [ngClass]="statusClass(entry[0])">{{ paymentDisplayStatus(entry[0]) }}</span></td>
+                    <td>{{ value(entry[1]) }}</td>
+                  </tr>
+                  <tr *ngIf="!reconciliationStatuses.length"><td colspan="2" class="empty">No transactions in this period.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <h3>Amount paid by payment mode</h3>
+            <div class="scroll">
+              <table>
+                <thead><tr><th scope="col">Payment mode</th><th scope="col">Amount paid</th></tr></thead>
+                <tbody>
+                  <tr *ngFor="let entry of reconciliationModes">
+                    <td>{{ paymentDisplayStatus(entry[0]) }}</td>
+                    <td>{{ value(entry[1], 'totalAmountPaid') }}</td>
+                  </tr>
+                  <tr *ngIf="!reconciliationModes.length"><td colspan="2" class="empty">No payment modes in this period.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <p class="reconciliation-note">Amount paid is the recorded gross payment amount before refunds. This report summarizes transaction records.</p>
+      </ng-container>
+      <ng-template #missingReconciliation>
+        <p class="payment-history-notice payment-history-error">Payment report data is unavailable. Please reload the report.</p>
+      </ng-template>
+    </ng-container>
+
+    <!-- ========================================
+         CAPACITY CHECK
+         ======================================== -->
+
+    <div
+      class="reservation-calendar"
+      *ngIf="
+        summary &&
+        section.title === 'Capacity check'
+      ">
+
+      <div class="calendar-heading">
+
+        <div>
+
+          <h3>Capacity by Table Type</h3>
+
+          <p>
+            Check estimated table availability
+            and guest accommodation.
+          </p>
+
+        </div>
+
+        <div class="calendar-legend">
+
+          <span class="calendar-badge calendar-open">
+            Can accommodate
+          </span>
+
+          <span class="calendar-badge calendar-full">
+            Cannot accommodate
+          </span>
+
+        </div>
+
+      </div>
+
+      <p class="calendar-note">
+
+        Availability is an estimate for the selected
+        reservation time and guest count.
+        Actual table assignment is subject to availability.
+
+      </p>
+
+      <!-- CAPACITY BREAKDOWN TABLE -->
+
+      <div
+        class="scroll"
+        *ngIf="
+          summary.breakdownByType?.length;
+          else noCapacityData
+        ">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Table Type</th>
+
+              <th>Total Tables</th>
+
+              <th>Available Tables</th>
+
+              <th>Maximum Guests Per Table</th>
+
+              <th>Availability</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="let item of summary.breakdownByType">
+
+              <td>
+
+                <strong>
+
+                  {{ item.tableType }}
+
+                </strong>
+
+              </td>
+
+              <td>
+
+                {{ item.totalTables }}
+
+              </td>
+
+              <td>
+
+                {{ item.availableTables }}
+
+              </td>
+
+              <td>
+
+                {{ item.maxCapacityPerTable }}
+
+              </td>
+
+              <td>
+
+                <span
+                  class="calendar-badge"
+                  [class.calendar-open]="
+                    item.canAccommodate
+                  "
+                  [class.calendar-full]="
+                    !item.canAccommodate
+                  ">
+
+                  {{
+                    item.canAccommodate
+                      ? 'Can accommodate'
+                      : 'Cannot accommodate'
+                  }}
+
+                </span>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <ng-template #noCapacityData>
+
+        <p class="empty">
+
+          No table capacity information available.
+
+        </p>
+
+      </ng-template>
+
+    </div>
+
+    <!-- ========================================
+         RESERVATION CALENDAR
+         ======================================== -->
+
+    <div
+      class="reservation-calendar"
+      *ngIf="
+        summary &&
+        section.title === 'Calendar'
+      ">
+
+      <div class="calendar-heading">
+
+        <div>
+
+          <h3>Daily Reservations</h3>
+
+          <p>
+
+            Select a date to view its reservation details.
+
+          </p>
+
+        </div>
+
+        <div class="calendar-legend">
+
+          <span class="calendar-badge calendar-open">
+            Open
+          </span>
+
+          <span class="calendar-badge calendar-near">
+            Near capacity
+          </span>
+
+          <span class="calendar-badge calendar-full">
+            Fully booked
+          </span>
+
+        </div>
+
+      </div>
+
+      <p class="calendar-note">
+
+        Availability indicates estimated daily booking
+        load. Use Capacity check to verify a specific time.
+
+      </p>
+
+      <div
+        class="calendar-grid"
+        *ngIf="
+          summary.days?.length;
+          else noCalendarDays
+        ">
+
+        <details
+          class="calendar-day"
+          *ngFor="let day of summary.days">
+
+          <summary>
+
+            <div class="calendar-day-header">
+
+              <div>
+
+                <div class="calendar-weekday">
+
+                  {{ day.date | date:'EEEE' }}
+
+                </div>
+
+                <h4>
+
+                  {{ day.date | date:'dd MMM yyyy' }}
+
+                </h4>
+
+              </div>
+
+              <span
+                class="calendar-badge"
+                [class.calendar-open]="
+                  day.availabilityStatus === 'OPEN'
+                "
+                [class.calendar-near]="
+                  day.availabilityStatus === 'NEAR_CAPACITY'
+                "
+                [class.calendar-full]="
+                  day.availabilityStatus === 'FULLY_BOOKED'
+                ">
+
+                {{
+                  day.availabilityStatus === 'NEAR_CAPACITY'
+                    ? 'Near capacity'
+                    : day.availabilityStatus === 'FULLY_BOOKED'
+                      ? 'Fully booked'
+                      : day.availabilityStatus === 'OPEN'
+                        ? 'Open'
+                        : day.availabilityStatus
+                }}
+
+              </span>
+
+            </div>
+
+            <!-- DAILY STATISTICS -->
+
+            <div class="calendar-statistics">
+
+              <div class="calendar-stat">
+
+                <strong>
+                  {{ day.totalReservations }}
+                </strong>
+
+                <span>Reservations</span>
+
+              </div>
+
+              <div class="calendar-stat">
+
+                <strong>
+                  {{ day.totalGuests }}
+                </strong>
+
+                <span>Total guests</span>
+
+              </div>
+
+            </div>
+
+            <!-- STATUS COUNTS -->
+
+            <div class="calendar-status-counts">
+
+              <span
+                class="pill"
+                [ngClass]="statusClass('CONFIRMED')">
+
+                {{ day.confirmedCount }} Confirmed
+
+              </span>
+
+              <span
+                class="pill"
+                [ngClass]="statusClass('PENDING')">
+
+                {{ day.pendingCount }} Pending
+
+              </span>
+
+              <span
+                class="pill"
+                [ngClass]="statusClass('CANCELLED')">
+
+                {{ day.cancelledCount }} Cancelled
+
+              </span>
+
+            </div>
+
+            <div class="calendar-expand">
+
+              <span>View reservations</span>
+
+              <span class="calendar-arrow">⌄</span>
+
+            </div>
+
+          </summary>
+
+          <!-- EXPANDED RESERVATIONS -->
+
+          <div class="calendar-reservation-list">
+
+            <ng-container
+              *ngIf="
+                day.reservations?.length;
+                else noDayReservations
+              ">
+
+              <div
+                class="calendar-reservation"
+                *ngFor="let r of day.reservations">
+
+                <div class="calendar-reservation-header">
+
+                  <strong>
+
+                    Reservation #{{ r.id }}
+
+                  </strong>
+
+                  <span
+                    class="pill"
+                    [ngClass]="statusClass(r.status)">
+
+                    {{ r.status }}
+
+                  </span>
+
+                </div>
+
+                <div class="calendar-reservation-info">
+
+                  <div>
+
+                    <span>Customer ID</span>
+
+                    <b>{{ r.customerId }}</b>
+
+                  </div>
+
+                  <div>
+
+                    <span>Reservation time</span>
+
+                    <b>
+
+                      {{ recordValue(r, 'displayTime') }}
+
+                    </b>
+
+                  </div>
+
+                  <div>
+
+                    <span>Number of guests</span>
+
+                    <b>{{ r.numberOfGuests }}</b>
+
+                  </div>
+
+                  <div>
+
+                    <span>Table number</span>
+
+                    <b>
+
+                      {{ r.tableNumber || 'Not allocated' }}
+
+                    </b>
+
+                  </div>
+
+                </div>
+
+                <div
+                  class="calendar-special-request"
+                  *ngIf="r.specialRequest">
+
+                  <span>Special request</span>
+
+                  <p>{{ r.specialRequest }}</p>
+
+                </div>
+
+              </div>
+
+            </ng-container>
+
+            <ng-template #noDayReservations>
+
+              <p class="calendar-empty">
+
+                No reservations for this date.
+
+              </p>
+
+            </ng-template>
+
+          </div>
+
+        </details>
+
+      </div>
+
+      <ng-template #noCalendarDays>
+
+        <p class="calendar-empty">
+
+          No calendar data available.
+          Select a date range and apply filters.
+
+        </p>
+
+      </ng-template>
+
+    </div>
+
+    <!-- ========================================
+         RECORD DIRECTORY
+         ======================================== -->
+
+    <ng-container *ngIf="section.columns?.length">
+
+      <p *ngIf="isCustomerTransactions && !busy"
+         class="payment-history-notice"
+         [class.payment-history-error]="!!customerHistoryError"
+         role="status">
+        {{ customerHistoryNotice }}
+      </p>
+
+      <div class="fields">
+
+        <label>
+
+          Search
+
+          <input
+            type="search"
+            [placeholder]="searchPlaceholder"
+            [attr.title]="searchPlaceholder"
+            [(ngModel)]="search"
+            (ngModelChange)="pageNo = 1">
+
+        </label>
+
+        <label *ngIf="showStatusFilter">
+
+          {{ isCustomerDirectory ? 'Account status' : 'Status' }}
+          <select
+            [(ngModel)]="filter"
+            (ngModelChange)="pageNo = 1">
+
+            <option value="">
+              All statuses
+            </option>
+
+            <option
+              *ngFor="let s of statuses"
+              [value]="s">
+
+              {{ s }}
+
+            </option>
+
+          </select>
+
+        </label>
+
+        <button
+          (click)="exportCsv()"
+          [disabled]="!filtered.length">
+
+          Export CSV
+
+        </button>
+
+      </div>
+
+      <!-- DATA TABLE -->
+
+      <div class="scroll"
+           [class.payment-table-scroll]="isPaymentTransactions"
+           [class.payment-history-scroll]="isCustomerTransactions">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th *ngFor="let k of section.columns" [attr.data-column]="k">
+
+                {{ label(k) }}
+
+              </th>
+
+              <th>Actions</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let r of visible" [class.kitchen-delayed]="isKitchen && r.slaBreached === true">
+
+              <td *ngFor="let k of section.columns" [attr.data-column]="k">
+
+                <span
+                  [class.pill]="k === 'status' || (isKitchen && k === 'priority')"
+                  [ngClass]="
+                    (k === 'status' || (isKitchen && k === 'priority'))
+                      ? statusClass(r[k])
+                      : ''
+                  ">
+
+                  {{ isPaymentTransactions && k === 'status'
+                    ? paymentDisplayStatus(r[k]) : recordValue(r, k) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <div class="actions">
+
+                  <button
+                    (click)="viewDetails(r)">
+
+                    View details
+
+                  </button>
+
+                  <ng-container
+                    *ngFor="let a of section.rowActions">
+
+                    <button
+                      *ngIf="can(a, r)"
+                      (click)="open(a, r)"
+                      [disabled]="busy"
+                      [class.qr-button]="
+                        isReservations &&
+                        a.label === 'View QR'
+                      "
+                      [class.cancel-button]="
+                        isReservations &&
+                        a.label === 'Cancel'
+                      ">
+
+                      {{ a.label }}
+
+                    </button>
+
+                  </ng-container>
+
+                </div>
+                <p *ngIf="isCheckoutTicket(r) && r.status === 'PACKED'">
+                  Awaiting delivery handover
+                </p>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p
+        class="empty"
+        *ngIf="!busy && !filtered.length">
+
+        {{
+          isCustomerTransactions
+            ? (customerHistoryError
+                ? 'Payment history could not be loaded.'
+                : (loadedCustomerId === null
+                    ? 'No customer selected.'
+                    : (rows.length
+                        ? 'No matching transactions.'
+                        : 'No payments found for this customer.')))
+            : (section.title === 'Customers' && isAnalyticsReport && analyticsBody && !rows.length
+                ? 'No repeat customers found for the selected period.'
+                : 'No matching records.')
+        }}
+      </p>
+
+      <!-- PAGINATION -->
+
+      <div class="heading">
+
+        <span>
+
+          {{ filtered.length }} records
+
+        </span>
+
+        <div class="actions">
+
+          <button
+            (click)="pageNo = pageNo - 1"
+            [disabled]="pageNo === 1">
+
+            Previous
+
+          </button>
+
+          {{ pageNo }} / {{ pages }}
+
+          <button
+            (click)="pageNo = pageNo + 1"
+            [disabled]="pageNo >= pages">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+  <!-- ==========================================
+       RECORD DETAILS PANEL
+       ========================================== -->
+
+  <div
+    class="panel"
+    id="record-details-section"
+    *ngIf="selected">
+
+    <div class="heading">
+
+      <h2>{{ detailsTitle }}</h2>
+
+      <button (click)="selected = null">
+
+        Close
+
+      </button>
+
+    </div>
+
+    <p *ngIf="isCheckoutTicket(selected) && selected.status === 'PACKED'">
+      Packed delivery order. Handover and remaining cash collection must be recorded through the delivery workflow.
+    </p>
+
+    <!-- RESERVATION QR CODE -->
+
+    <div
+      class="reservation-qr"
+      *ngIf="isQrDetails">
+
+      <ng-container
+        *ngIf="qrImage as image; else qrUnavailable">
+
+        <div class="qr-status">
+
+          <span
+            class="pill"
+            [ngClass]="statusClass(selected.status)">
+
+            {{ selected.status }}
+
+          </span>
+
+        </div>
+
+        <h3>
+
+          Reservation #{{ selected.reservationId }}
+
+        </h3>
+
+        <div
+          class="qr-information"
+          *ngIf="selected.reservationDate">
+
+          <span>
+
+            {{
+              value(
+                selected.reservationDate,
+                'reservationDate'
+              )
+            }}
+
+          </span>
+
+          <span
+            *ngIf="
+              selected.displayTime ||
+              selected.reservationTime
+            ">
+
+            {{ recordValue(selected, 'displayTime') }}
+
+          </span>
+
+        </div>
+
+        <img
+          [src]="image"
+          width="300"
+          height="300"
+          alt="Reservation verification QR code">
+
+        <p>
+
+          Present this QR code to restaurant staff
+          for reservation verification.
+
+        </p>
+
+      </ng-container>
+
+      <ng-template #qrUnavailable>
+
+        <div class="qr-unavailable">
+
+          <h3>QR code unavailable</h3>
+
+          <p>
+
+            Only confirmed reservations can
+            display an active QR code.
+
+          </p>
+
+        </div>
+
+      </ng-template>
+
+    </div>
+
+    <!-- SELECTED RECORD DETAILS -->
+
+    <div class="summary" [class.payment-detail-grid]="isPaymentTransactions">
+
+      <div *ngFor="let e of selectedDetailEntries"
+           [class.payment-status-summary]="isPaymentTransactions && e[0] === 'statusSummary'">
+
+        <b>{{ label(e[0]) }}</b>
+
+        <ng-container *ngIf="isObject(e[1], e[0]); else plain">
+          <ng-container *ngIf="usesStructuredSummary; else existingJson">
+            <ng-container *ngTemplateOutlet="structuredDetail; context: {$implicit: e[1]}"></ng-container>
+          </ng-container>
+          <ng-template #existingJson><pre>{{ e[1] | json }}</pre></ng-template>
+        </ng-container>
+
+        <ng-template #plain>
+
+          <p>
+
+            <span
+              [class.pill]="e[0] === 'status'"
+              [ngClass]="
+                e[0] === 'status'
+                  ? statusClass(e[1])
+                  : ''
+              ">
+
+              {{ isPaymentTransactions && e[0] === 'status'
+                ? paymentDisplayStatus(e[1]) : value(e[1], e[0]) }}
+
+            </span>
+
+          </p>
+
+        </ng-template>
+
+      </div>
+
+    </div>
+
+    <!-- Structured payment histories; other admin details are unchanged. -->
+    <section class="payment-detail-history"
+             *ngFor="let history of paymentDetailHistories">
+      <div class="payment-detail-history-heading">
+        <h3>{{ history.title }}</h3>
+        <span>{{ history.rows.length }} {{ history.rows.length === 1 ? 'record' : 'records' }}</span>
+      </div>
+
+      <div class="scroll" *ngIf="history.rows.length; else emptyHistory">
+        <table>
+          <thead>
+            <tr>
+              <th *ngFor="let key of history.columns" scope="col">{{ label(key) }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let record of history.rows">
+              <td *ngFor="let key of history.columns"
+                  [class.payment-history-amount]="key === 'amount' || key === 'refundAmount'">
+                <span *ngIf="key === 'status'; else historyValue"
+                      class="pill" [ngClass]="statusClass(record?.[key])">
+                  {{ paymentDisplayStatus(record?.[key]) }}
+                </span>
+                <ng-template #historyValue>{{ value(record?.[key], key) }}</ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #emptyHistory>
+        <p class="payment-detail-empty">{{ history.empty }}</p>
+      </ng-template>
+    </section>
+
+  </div>
+
+  <ng-template #structuredDetail let-data>
+    <dl class="structured-detail" *ngIf="entries(data).length; else noDetails">
+      <ng-container *ngFor="let item of entries(data)">
+        <dt>{{ label(item[0]) }}</dt>
+        <dd>
+          <ng-container *ngIf="isObject(item[1], item[0]); else detailScalar">
+            <ng-container *ngTemplateOutlet="structuredDetail; context: {$implicit: item[1]}"></ng-container>
+          </ng-container>
+          <ng-template #detailScalar>{{ value(item[1], item[0]) }}</ng-template>
+        </dd>
+      </ng-container>
+    </dl>
+    <ng-template #noDetails><p class="empty">No records available.</p></ng-template>
+  </ng-template>
+
+  <!-- ==========================================
+       ACTION MODAL
+       ========================================== -->
+
+  <div
+    class="overlay"
+    *ngIf="action">
+
+    <form
+      class="dialog"
+      (ngSubmit)="execute()">
+
+      <div class="heading">
+
+        <h2>{{ action.label }}</h2>
+
+        <button
+          type="button"
+          (click)="action = null"
+          [disabled]="busy">
+
+          Close
+
+        </button>
+
+      </div>
+
+      <p *ngIf="target">
+
+        {{ isReservations ? 'Reservation' : 'Record' }}
+        #{{ target.id }}
+
+      </p>
+
+      <div class="fields">
+
+        <label *ngFor="let f of action.fields">
+
+          {{ label(f.key) }}
+
+          <select
+            *ngIf="f.options; else other"
+            [(ngModel)]="form[f.key]"
+            [name]="f.key"
+            [required]="!!f.required">
+
+            <option value="">
+              Select
+            </option>
+
+            <option
+              *ngFor="let o of f.options"
+              [value]="o">
+
+              {{ o }}
+
+            </option>
+
+          </select>
+
+          <ng-template #other>
+
+            <input
+              *ngIf="f.type !== 'boolean'; else bool"
+              [type]="f.type || 'text'"
+              [name]="f.key"
+              [(ngModel)]="form[f.key]"
+              [required]="!!f.required"
+              [readonly]="isLoadedReportExport(action)"
+              step="any">
+
+            <ng-template #bool>
+
+              <input
+                type="checkbox"
+                [name]="f.key"
+                [(ngModel)]="form[f.key]">
+
+            </ng-template>
+
+          </ng-template>
+
+        </label>
+
+      </div>
+
+      <p>
+
+        Confirm this operation before continuing.
+
+      </p>
+
+      <button
+        class="primary"
+        type="submit"
+        [disabled]="busy">
+
+        {{ busy ? 'Processing…' : 'Confirm' }}
+
+      </button>
+
+    </form>
+
+  </div>
+
+  <!-- ==========================================
+       SUCCESS AND ERROR NOTIFICATIONS
+       ========================================== -->
+
+  <div
+    class="toast"
+    [class.error]="error"
+    *ngIf="message"
+    role="status">
+
+    {{ message }}
+
+  </div>
+
+</section>
